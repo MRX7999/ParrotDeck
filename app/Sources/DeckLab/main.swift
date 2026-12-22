@@ -27,6 +27,23 @@ do {
         exit(r.phase == .ready ? 0 : 1)
     case "enroll": print(try await MachineAdmin(MachineStore.load()[0])!.enrollLink().absoluteString)
     case "password": print(try await MachineAdmin(MachineStore.load()[0])!.password())
+    case "cuts": // through a proxy that breaks every connection at another byte: nothing may wait forever
+        let ssh = SSH(MachineStore.load()[0])!
+        for i in 0..<120 {
+            let a = Date(), w = Task { try await Task.sleep(for: .seconds(25)); print("HANG at", i); exit(1) }
+            let r = try await ssh.run("echo ok", timeout: 8)
+            w.cancel()
+            if Date().timeIntervalSince(a) > 6 || i % 20 == 0 || r.code == 0 { print(i, r.code, r.out.trimmingCharacters(in: .newlines), r.err, String(format: "%.1f s", Date().timeIntervalSince(a))) }
+        }
+    case "stall": // a server that greets and goes silent: every attempt must end and the next one must be made
+        await Router.shared.set(.direct)
+        let ssh = SSH(MachineStore.load()[0])!
+        for i in 0..<3 {
+            let a = Date(), w = Task { try await Task.sleep(for: .seconds(40)); print("HANG at", i); exit(1) }
+            let r = try await ssh.run("true", timeout: 20)
+            w.cancel()
+            print(i, r.code, r.err, String(format: "%.1f s", Date().timeIntervalSince(a)))
+        }
     case "ssh":
         let m = MachineStore.load()[0], s = SSH(m)!
         func t<T>(_ n: String, _ f: () async throws -> T) async rethrows -> T { let a = Date(); let r = try await f(); print(n, String(format: "%.2f s", Date().timeIntervalSince(a))); return r }

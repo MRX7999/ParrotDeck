@@ -96,13 +96,13 @@ struct RouteLine: View {
     }
 
     var text: String {
-        if broken { return "Нет связи" }
+        if broken { return L("No connection", "Нет связи") }
         switch route {
-        case .direct: return "Прямое соединение"
-        case .tor: return "Через мост и Tor"
+        case .direct: return L("Direct connection", "Прямое соединение")
+        case .tor: return L("Over a bridge and Tor", "Через мост и Tor")
         case nil:
-            if case .starting(let p, _) = tor { return "Подключаюсь к Tor, \(p)%" }
-            return "Ищу маршрут"
+            if case .starting(let p, _) = tor { return L("Connecting to Tor, \(p)%", "Подключаюсь к Tor, \(p)%") }
+            return L("Finding a route", "Ищу маршрут")
         }
     }
 

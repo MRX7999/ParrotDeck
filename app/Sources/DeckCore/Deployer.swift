@@ -50,7 +50,7 @@ public struct Deployer: Sendable {
     private func stages(_ m: inout Machine, reinstall: Bool) async throws {
         // 1. Droplet
         if m.dropletID == nil {
-            await mark(&m, .creating, "droplet", "Создаю сервер в DigitalOcean")
+            await mark(&m, .creating, "droplet", L("Creating the server in DigitalOcean", "Создаю сервер в DigitalOcean"))
             let key = try await api.ensureKey(publicKey: try SSHKey.device().publicLine, name: "ParrotDeck")
             if m.hostKey != nil, let d = try await api.find(name: m.name) {
                 m.dropletID = d.id // the previous attempt was cut off after DigitalOcean had accepted it
@@ -68,27 +68,27 @@ public struct Deployer: Sendable {
             while m.ip == nil {
                 let d = try await api.droplet(m.dropletID!)
                 if d.status == "active", let ip = d.publicIP { m.ip = ip; break }
-                guard Date() < until else { throw DeckError("Сервер не запустился за 10 минут. Проверьте его в панели DigitalOcean.") }
+                guard Date() < until else { throw DeckError(L("The server did not start within 10 minutes. Check it in the DigitalOcean control panel.", "Сервер не запустился за 10 минут. Проверьте его в панели DigitalOcean.")) }
                 try await Task.sleep(for: .seconds(4))
             }
             await update(m)
         }
         if let d = m.customDomain, !d.isEmpty {
-            if try await api.pointDomain(d, to: m.ip!) { await log("DNS: \(d) указывает на \(m.ip!)\n") }
-            else { await log("Создайте A-запись \(d) → \(m.ip!): зона не обслуживается DigitalOcean\n") }
+            if try await api.pointDomain(d, to: m.ip!) { await log(L("DNS: \(d) points to \(m.ip!)\n", "DNS: \(d) указывает на \(m.ip!)\n")) }
+            else { await log(L("Create an A record \(d) → \(m.ip!): DigitalOcean does not host this zone\n", "Создайте A-запись \(d) → \(m.ip!): зона не обслуживается DigitalOcean\n")) }
         }
 
         // 2. SSH
-        guard let ssh = SSH(m) else { throw DeckError("Нет ключа сервера") }
-        await mark(&m, .booting, "ssh", "Жду первую загрузку и SSH")
+        guard let ssh = SSH(m) else { throw DeckError(L("The server key is missing", "Нет ключа сервера")) }
+        await mark(&m, .booting, "ssh", L("Waiting for the first boot and SSH", "Жду первую загрузку и SSH"))
         var last = ""
         let until = Date().addingTimeInterval(reinstall ? 60 : 420)
         while true {
             try Task.checkCancellation()
-            let r = try await ssh.run("true", timeout: 20)
+            let r = try await ssh.run("true", timeout: 45)
             if r.code == 0 { break }
             last = r.err
-            guard Date() < until else { throw DeckError("SSH не ответил: \(last.trimmingCharacters(in: .whitespacesAndNewlines))") }
+            guard Date() < until else { throw DeckError(L("SSH did not answer: \(last.trimmingCharacters(in: .whitespacesAndNewlines))", "SSH не ответил: \(last.trimmingCharacters(in: .whitespacesAndNewlines))")) }
             try await Task.sleep(for: .seconds(4))
         }
 
@@ -96,7 +96,7 @@ public struct Deployer: Sendable {
         let state = try await remoteState(ssh)
         let active = try await ssh.run("systemctl is-active parrotdeck-install.service").out.hasPrefix("activ")
         if !active && (reinstall || state == nil) {
-            await log("Загружаю установщик\n")
+            await log(L("Uploading the installer\n", "Загружаю установщик\n"))
             try await upload(ssh, m)
             _ = try await ssh.run("systemctl reset-failed parrotdeck-install.service 2>/dev/null; rm -f /var/lib/parrotdeck/status.json /var/lib/parrotdeck/ready")
             _ = try await ssh.check("systemd-run --quiet --collect --unit=parrotdeck-install /bin/bash -c 'exec /bin/bash /opt/parrotdeck/provision/provision.sh install >>/var/log/parrotdeck-install.log 2>&1'")
@@ -160,7 +160,7 @@ public struct Deployer: Sendable {
             """, timeout: 30)
             if r.out.isEmpty {
                 silentSince = silentSince ?? Date()
-                if Date().timeIntervalSince(silentSince!) > 600 { throw DeckError("Сервер не отвечает по SSH больше 10 минут") }
+                if Date().timeIntervalSince(silentSince!) > 600 { throw DeckError(L("The server has not answered over SSH for more than 10 minutes", "Сервер не отвечает по SSH больше 10 минут")) }
                 try await Task.sleep(for: .seconds(5))
                 continue
             }
@@ -178,7 +178,7 @@ public struct Deployer: Sendable {
             // The installer reports success or failure itself. If it is not running and has said neither, it was cut short.
             let running = info.count > 1 && info[1].hasPrefix("activ")
             idle = running || ["ready", "failed"].contains(status?.state) ? 0 : idle + 1
-            if idle >= (status?.step == "reboot" ? 100 : 15) { throw DeckError("Установщик на сервере остановился, не сообщив причину. Конец журнала — ниже, «Повторить» запустит его снова.") }
+            if idle >= (status?.step == "reboot" ? 100 : 15) { throw DeckError(L("The installer on the server stopped without giving a reason. The end of the log is below, Continue setup starts it again.", "Установщик на сервере остановился, не сообщив причину. Конец журнала — ниже, «Продолжить установку» запустит его снова.")) }
             if let s = status {
                 switch s.state {
                 case "ready":
@@ -188,7 +188,7 @@ public struct Deployer: Sendable {
                     return
                 case "failed":
                     m.step = s.step
-                    throw DeckError(s.message)
+                    throw DeckError(serverText(s.message))
                 default:
                     await mark(&m, .installing, s.step, s.message)
                 }
@@ -204,15 +204,15 @@ public struct MachineAdmin: Sendable {
     public init?(_ m: Machine) { guard let s = SSH(m) else { return nil }; ssh = s }
 
     public func enrollLink() async throws -> URL {
-        let s = try await ssh.check("/opt/parrotdeck/bin/deck-enroll")
-        guard let u = URL(string: s), u.scheme == "https" else { throw DeckError("Сервер не выдал ссылку: \(s)") }
+        let s = try await ssh.check("/opt/parrotdeck/bin/deck-enroll") + (Language.current == .en ? "" : "&lang=\(Language.current.rawValue)")
+        guard let u = URL(string: s), u.scheme == "https" else { throw DeckError(L("The server did not issue a link: \(s)", "Сервер не выдал ссылку: \(s)")) }
         return u
     }
     /// Invites this device to the server's onion service and returns its address.
     public func joinOnion(name: String? = nil, key: String? = nil) async throws -> String {
         let n = try name ?? Deployer.onionName(ssh.machine), k = try key ?? OnionKey.load(for: ssh.machine).publicBase32
         let a = try await ssh.check("/opt/parrotdeck/bin/deck-onion add \(n) \(k)", timeout: 90)
-        guard a.wholeMatch(of: #/[a-z2-7]{56}\.onion/#) != nil else { throw DeckError("Сервер не выдал адрес Tor") }
+        guard a.wholeMatch(of: #/[a-z2-7]{56}\.onion/#) != nil else { throw DeckError(L("The server did not return a Tor address", "Сервер не выдал адрес Tor")) }
         return a
     }
 
@@ -247,7 +247,7 @@ public struct Pairing: Codable {
               let d = Data(base64URL: q), let p = try? JSONDecoder().decode(Pairing.self, from: d),
               p.i.wholeMatch(of: #/\d{1,3}(\.\d{1,3}){3}/#) != nil, p.h.wholeMatch(of: #/[a-z0-9.-]{1,253}/#) != nil,
               p.o.map({ $0.wholeMatch(of: #/[a-z2-7]{56}\.onion/#) != nil }) ?? true
-        else { throw DeckError("Это не код подключения ParrotDeck") }
+        else { throw DeckError(L("This is not a ParrotDeck pairing code", "Это не код подключения ParrotDeck")) }
         var m = Machine(name: String(p.n.prefix(60)), region: "", size: "", priceMonthly: 0, priceHourly: 0, edition: .hyprland, customDomain: nil, timezone: TimeZone.current.identifier)
         m.ip = p.i; m.host = p.h; m.hostKey = "ssh-ed25519 " + p.k; m.onion = p.o; m.phase = .ready; m.step = "ready"; m.guest = true
         try SSHKey(seed: p.s, comment: "ParrotDeck").save(to: Paths.key(of: m))

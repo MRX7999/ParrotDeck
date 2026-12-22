@@ -30,7 +30,7 @@ public actor Shares {
         while !Task.isCancelled {
             tell(s.id, .connecting)
             let t0 = Date()
-            var why = "связь прервалась"
+            var why = L("the connection was lost", "связь прервалась")
             do { try await serve(m, s) } catch { why = error.localizedDescription }
             if Task.isCancelled { return }
             tell(s.id, .failed(why))
@@ -40,7 +40,7 @@ public actor Shares {
     }
 
     private nonisolated func serve(_ m: Machine, _ s: Share) async throws {
-        guard let ssh = SSH(m, lane: "share-\(s.id)") else { throw DeckError("У сервера нет адреса") }
+        guard let ssh = SSH(m, lane: "share-\(s.id)") else { throw DeckError(L("The server has no address", "У сервера нет адреса")) }
         let url = try Self.folder(s)
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -49,13 +49,13 @@ public actor Shares {
         try await withThrowingTaskGroup(of: Void.self) { g in
             g.addTask {
                 try await withTaskCancellationHandler { try await server.serve(c) } onCancel: { c.close() }
-                if let e = c.exitCode, e != 0 { throw DeckError(c.errorText.isEmpty ? "код \(e)" : c.errorText.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                if let e = c.exitCode, e != 0 { throw DeckError(c.errorText.isEmpty ? L("code \(e)", "код \(e)") : c.errorText.trimmingCharacters(in: .whitespacesAndNewlines)) }
             }
             g.addTask {
                 // Notices a dead line, which TCP alone would not for hours.
                 try await Task.sleep(for: .seconds(3))
                 while true {
-                    guard try await ssh.run("mountpoint -q \"/home/$(. /etc/parrotdeck/gateway.env; echo $DECK_USER)/Shared/\"\(s.name.shellQuoted)", timeout: 25).code == 0 else { throw DeckError("папка отключилась") }
+                    guard try await ssh.run("mountpoint -q \"/home/$(. /etc/parrotdeck/gateway.env; echo $DECK_USER)/Shared/\"\(s.name.shellQuoted)", timeout: 25).code == 0 else { throw DeckError(L("the folder was disconnected", "папка отключилась")) }
                     await self.tell(s.id, .mounted)
                     try await Task.sleep(for: .seconds(30))
                 }
@@ -76,13 +76,13 @@ public actor Shares {
             #else
             return try URL(resolvingBookmarkData: s.bookmark, relativeTo: nil, bookmarkDataIsStale: &stale)
             #endif
-        } catch { throw DeckError("Папка на этом устройстве не найдена. Уберите её из списка и добавьте снова.") }
+        } catch { throw DeckError(L("The folder was not found on this device. Remove it from the list and add it again.", "Папка на этом устройстве не найдена. Уберите её из списка и добавьте снова.")) }
     }
 
     /// A name that suits a Linux folder and does not repeat.
     public static func name(_ wanted: String, in m: Machine) -> String {
         var n = String(wanted.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: "\n", with: " ").drop { $0 == "." }.prefix(60))
-        if n.isEmpty { n = "Папка" }
+        if n.isEmpty { n = L("Folder", "Папка") }
         let used = Set((m.shares ?? []).map(\.name))
         var out = n, i = 2
         while used.contains(out) { out = "\(n) \(i)"; i += 1 }

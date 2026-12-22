@@ -27,7 +27,7 @@ public final class Forward: @unchecked Sendable {
                 switch s {
                 case .ready: done = true; self.localPort = Int(self.listener.port?.rawValue ?? 0); c.resume(returning: self.localPort)
                 case .failed(let e): done = true; c.resume(throwing: e)
-                case .cancelled: done = true; c.resume(throwing: TorError("Локальный порт закрыт"))
+                case .cancelled: done = true; c.resume(throwing: TorError(L("The local port is closed", "Локальный порт закрыт")))
                 default: break
                 }
             }

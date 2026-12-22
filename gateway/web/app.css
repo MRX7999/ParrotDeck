@@ -73,3 +73,5 @@ dd{margin:0;font-family:ui-monospace,Menlo,monospace;user-select:all;-webkit-use
 #toasts button{padding:7px 14px;font-size:13px;flex:none}
 #toasts .quiet{background:none;padding:7px 11px;color:var(--dim)}
 .card img{border-radius:14px;box-shadow:0 0 0 1px var(--edge)}
+.card .lang{width:auto;margin:0;padding:6px 14px;font-size:13px;background:none;color:var(--dim)}
+.row .lang{margin-right:auto}

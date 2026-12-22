@@ -1,5 +1,6 @@
 import RFB from './rfb.js';
 import { Guest, toast } from './guest.js';
+import { t, lang, translatePage } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const native = window.webkit?.messageHandlers?.deck;
@@ -9,6 +10,7 @@ const hashArgs = new URLSearchParams(location.hash.slice(1));
 const enrollToken = hashArgs.get('enroll');
 const nativeChallenge = hashArgs.get('native');
 if (location.hash) history.replaceState(null, '', location.pathname);
+translatePage(!!native);
 
 // ---- API
 
@@ -17,7 +19,7 @@ async function api(path, body, method = 'POST') {
   const v = await r.json().catch(() => ({}));
   if (!r.ok) {
     if (r.status === 401 && rfb) start();
-    throw new Error(v.error || `Ошибка ${r.status}`);
+    throw new Error(v.error ? t(v.error) : t('Error {0}', r.status));
   }
   return v;
 }
@@ -51,8 +53,8 @@ async function login() {
 }
 
 const human = e => ({
-  NotAllowedError: 'Запрос отменён или истёк. Попробуйте ещё раз.',
-  InvalidStateError: 'На этом устройстве ключ уже добавлен. Войдите с ним.',
+  NotAllowedError: t('The request was cancelled or has expired. Try again.'),
+  InvalidStateError: t('This device already has a key. Sign in with it.'),
 }[e.name] ?? e.message);
 
 // ---- sign-in screen
@@ -75,23 +77,23 @@ function gate(state) {
   err.hidden = true;
   $('gate-name').hidden = !enrollToken;
   if (native) {
-    $('gate-text').textContent = route.tor ? 'Связь идёт через Tor. Подтвердите вход отпечатком, лицом или кодом устройства.' : 'Вход с passkey откроется в системном окне.';
-    go.textContent = route.tor ? 'Войти' : 'Войти с passkey';
+    $('gate-text').textContent = route.tor ? t('The connection goes over Tor. Confirm with your fingerprint, face or device passcode.') : t('Passkey sign-in opens in a system window.');
+    go.textContent = route.tor ? t('Sign in') : t('Sign in with passkey');
     action = async () => tell({ type: 'login' });
     tell({ type: 'gate' });
   } else if (enrollToken) {
-    $('gate-title').textContent = 'Добавьте passkey';
-    $('gate-text').textContent = 'Сохраните ключ в «Паролях» Apple, тогда он будет и на Mac, и на iPad. Ссылка одноразовая.';
+    $('gate-title').textContent = t('Add a passkey');
+    $('gate-text').textContent = t('Save the key in Apple Passwords to have it on both Mac and iPad. The link works once.');
     $('key-name').value ||= deviceName();
-    go.textContent = 'Создать ключ';
+    go.textContent = t('Create key');
     action = async () => { await enroll($('key-name').value, enrollToken); await entered(); };
   } else if (!state.enrolled) {
-    $('gate-text').textContent = 'Ключ ещё не добавлен. Откройте ссылку из приложения ParrotDeck на Mac.';
+    $('gate-text').textContent = t('No key has been added yet. Open the link from the ParrotDeck app on your Mac.');
     go.hidden = true;
     return;
   } else {
-    $('gate-text').textContent = 'Подтвердите вход отпечатком, лицом или кодом устройства.';
-    go.textContent = 'Войти с passkey';
+    $('gate-text').textContent = t('Confirm with your fingerprint, face or device passcode.');
+    go.textContent = t('Sign in with passkey');
     action = async () => { await login(); await entered(); };
   }
   go.onclick = async () => {
@@ -105,8 +107,8 @@ function gate(state) {
 async function entered() {
   if (!nativeChallenge) return start();
   const { code } = await api('/api/native/code', { challenge: nativeChallenge });
-  $('gate-title').textContent = 'Готово';
-  $('gate-text').textContent = 'Возвращайтесь в ParrotDeck.';
+  $('gate-title').textContent = t('Done');
+  $('gate-text').textContent = t('You can return to ParrotDeck.');
   $('gate-go').hidden = $('gate-name').hidden = true;
   location.href = `parrotdeck://auth?code=${code}`;
 }
@@ -116,7 +118,7 @@ async function entered() {
 let rfb = null, retry = 0, timer = 0;
 
 // Without the guest agent text still travels through the desktop connection itself.
-const guest = new Guest({ native, tell, route, onText: t => { $('clip-text').value = t; }, fallback: t => rfb?.clipboardPasteFrom(t) });
+const guest = new Guest({ native, tell, route, onText: v => { $('clip-text').value = v; }, fallback: v => rfb?.clipboardPasteFrom(v) });
 
 async function start() {
   clearTimeout(timer);
@@ -142,7 +144,7 @@ async function start() {
 
 function again() {
   $('wait').hidden = false;
-  $('wait-text').textContent = retry > 2 ? 'Рабочий стол пока не отвечает, пробую снова' : 'Подключаюсь к рабочему столу';
+  $('wait-text').textContent = retry > 2 ? t('The desktop is not answering yet, trying again') : t('Connecting to the desktop');
   clearTimeout(timer);
   timer = setTimeout(start, Math.min(1000 * 1.6 ** retry++, 10000));
 }
@@ -337,7 +339,7 @@ const rdpFile = g => [`full address:s:${route.rdp ?? `${g.host}:${g.port}`}`, `u
 $('rdp-open').onclick = () => guarded($('rdp-open'), $('rdp-error'), async () => {
   await fitToDevice();
   try { grant = await api('/api/rdp/open'); } catch (e) { setRdpActive(false); throw e; }
-  for (const [k, v] of Object.entries({ host: route.rdp ?? `${grant.host}:${grant.port}`, user: grant.user, pass: grant.password, ip: route.tor ? 'этого устройства, через Tor' : grant.ip })) $(`rdp-${k}`).textContent = v;
+  for (const [k, v] of Object.entries({ host: route.rdp ?? `${grant.host}:${grant.port}`, user: grant.user, pass: grant.password, ip: route.tor ? t('this device, over Tor') : grant.ip })) $(`rdp-${k}`).textContent = v;
   $('rdp-out').hidden = false;
 });
 $('rdp-stop').onclick = () => guarded($('rdp-stop'), $('rdp-error'), async () => { await api('/api/rdp/close'); setRdpActive(false); $('rdp-out').hidden = true; });
@@ -353,23 +355,23 @@ $('rdp-file').onclick = () => {
 
 async function listKeys() {
   const keys = await api('/api/keys', null, 'GET'), passkeys = keys.filter(k => !k.device).length;
-  const date = s => new Date(s).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = s => new Date(s).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
   $('keys').replaceChildren(...keys.map(k => {
-    const li = document.createElement('li'), t = document.createElement('div'), s = document.createElement('small'), b = document.createElement('button');
-    t.textContent = k.name;
-    s.textContent = `${k.device ? 'Ключ устройства для входа через Tor, добавлен' : 'Добавлен'} ${date(k.created)}`;
-    t.append(s);
-    b.textContent = 'Удалить';
+    const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('button');
+    d.textContent = k.name;
+    s.textContent = t(k.device ? 'Device key for signing in over Tor, added {0}' : 'Added {0}', date(k.created));
+    d.append(s);
+    b.textContent = t('Remove');
     b.disabled = !k.device && passkeys < 2;
-    b.onclick = () => guarded(b, $('keys-error'), async () => { if (confirm(`Удалить ключ «${k.name}»?`)) { await api(`/api/keys/${k.id}`, null, 'DELETE'); await listKeys(); } });
-    li.append(t, b);
+    b.onclick = () => guarded(b, $('keys-error'), async () => { if (confirm(t('Remove the key “{0}”?', k.name))) { await api(`/api/keys/${k.id}`, null, 'DELETE'); await listKeys(); } });
+    li.append(d, b);
     return li;
   }));
 }
 $('key-add').hidden = !!native;
 $('key-add').onclick = () => guarded($('key-add'), $('keys-error'), async () => { await enroll(deviceName()); await listKeys(); });
 $('desk-restart').onclick = () => guarded($('desk-restart'), $('keys-error'), async () => {
-  if (!confirm('Все открытые программы на Parrot закроются. Перезапустить сеанс?')) return;
+  if (!confirm(t('All open programs in Parrot will close. Restart the session?'))) return;
   await api('/api/session/restart');
   $('d-menu').close();
 });

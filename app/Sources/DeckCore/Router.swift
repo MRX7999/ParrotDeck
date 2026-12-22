@@ -96,11 +96,11 @@ public actor Router {
     }
 
     /// SSH failed on this route. In automatic mode the other one gets its chance next time.
-    func failed(_ m: Machine, _ r: Route) {
+    func failed(_ m: Machine, _ r: Route, stalled: Bool = false) {
         guard mode == .auto else { return }
         known[m.id] = nil
         guard r == .direct, m.phase != .ready || m.onion != nil else { return }
-        directFailures[m.id, default: 0] += 1
+        directFailures[m.id, default: 0] += stalled ? 4 : 1 // three silent handshakes are enough
         // A server that is still booting refuses connections too, so a few failures in a row are needed.
         if m.phase != .ready, directFailures[m.id]! >= 12 {
             directFailures[m.id] = 0

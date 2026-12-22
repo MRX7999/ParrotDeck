@@ -15,9 +15,9 @@ public actor FinderDisk {
             if Self.mounted(dir) { return dir }
             await unmount(m.id)
         }
-        guard let admin = SSH(m), let ssh = SSH(m, lane: "disk") else { throw DeckError("У сервера нет адреса") }
+        guard let admin = SSH(m), let ssh = SSH(m, lane: "disk") else { throw DeckError(L("The server has no address", "У сервера нет адреса")) }
         let secret = try await admin.check(". /etc/parrotdeck/gateway.env; cat \"$(getent passwd \"$DECK_USER\" | cut -d: -f6)/.local/state/parrotdeck-dav.key\"")
-        guard secret.wholeMatch(of: #/[A-Za-z0-9_-]{16,}/#) != nil else { throw DeckError("Диск на сервере ещё не готов: откройте рабочий стол и попробуйте снова") }
+        guard secret.wholeMatch(of: #/[A-Za-z0-9_-]{16,}/#) != nil else { throw DeckError(L("The disk on the server is not ready yet: open the desktop and try again", "Диск на сервере ещё не готов: откройте рабочий стол и попробуйте снова")) }
 
         let p = NWParameters.tcp
         p.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
@@ -82,7 +82,7 @@ public actor FinderDisk {
         return try await withCheckedThrowingContinuation { k in
             p.terminationHandler = { p in
                 let t = String(decoding: e.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-                p.terminationStatus == 0 ? k.resume(returning: 0) : k.resume(throwing: DeckError("Диск не подключился: \(t.isEmpty ? "код \(p.terminationStatus)" : t)"))
+                p.terminationStatus == 0 ? k.resume(returning: 0) : k.resume(throwing: DeckError(L("The disk did not mount: \(t.isEmpty ? "code \(p.terminationStatus)" : t)", "Диск не подключился: \(t.isEmpty ? "код \(p.terminationStatus)" : t)")))
             }
             do { try p.run() } catch { p.terminationHandler = nil; k.resume(throwing: error); return }
             DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { if p.isRunning { p.terminate() } }

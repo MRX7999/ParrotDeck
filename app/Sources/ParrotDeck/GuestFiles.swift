@@ -23,11 +23,11 @@ struct GuestFiles {
     private struct Answer: Decodable { let error: String? }
     private func check(_ r: URLResponse, _ d: Data?) throws {
         let c = (r as? HTTPURLResponse)?.statusCode ?? 0
-        guard c == 200 else { throw DeckError(d.flatMap { try? JSONDecoder().decode(Answer.self, from: $0) }?.error ?? "Сервер не отдал файлы (код \(c))") }
+        guard c == 200 else { throw DeckError(d.flatMap { try? JSONDecoder().decode(Answer.self, from: $0) }?.error.map(serverText) ?? L("The server did not return the files (code \(c))", "Сервер не отдал файлы (код \(c))")) }
     }
 
     func download(_ id: String, _ items: [Item], to dir: URL) async throws -> [URL] {
-        guard id.wholeMatch(of: #/[A-Za-z0-9_-]{1,64}/#) != nil else { throw DeckError("Неверный ответ сервера") }
+        guard id.wholeMatch(of: #/[A-Za-z0-9_-]{1,64}/#) != nil else { throw DeckError(L("Unexpected server response", "Неверный ответ сервера")) }
         let s = session()
         defer { s.finishTasksAndInvalidate() }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -94,7 +94,7 @@ struct GuestFiles {
             p.standardError = FileHandle.nullDevice
             try p.run()
             p.waitUntilExit()
-            guard p.terminationStatus == 0 else { throw DeckError("Архив с папкой повреждён") }
+            guard p.terminationStatus == 0 else { throw DeckError(L("The folder archive is damaged", "Архив с папкой повреждён")) }
         }.value
         let inside = try FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: [.isDirectoryKey])
         let one = inside.count == 1 && (try? inside[0].resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true

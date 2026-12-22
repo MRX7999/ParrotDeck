@@ -46,19 +46,24 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>CFBundleDevelopmentRegion</key><string>ru</string>
-  <key>CFBundleLocalizations</key><array><string>ru</string></array>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>ru</string></array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSFaceIDUsageDescription</key><string>Вход на рабочий стол Parrot через Tor</string>
-  <key>NSNetworkVolumesUsageDescription</key><string>Диск с файлами Parrot в Finder</string>
+  <key>NSFaceIDUsageDescription</key><string>Sign in to the Parrot desktop over Tor</string>
+  <key>NSNetworkVolumesUsageDescription</key><string>A disk with the Parrot files in Finder</string>
   <key>CFBundleURLTypes</key><array><dict>
     <key>CFBundleURLName</key><string>local.parrotdeck.auth</string>
     <key>CFBundleURLSchemes</key><array><string>parrotdeck</string></array>
   </dict></array>
 </dict></plist>
 PLIST
+mkdir -p "$APP/Contents/Resources/en.lproj" "$APP/Contents/Resources/ru.lproj"
+cat > "$APP/Contents/Resources/ru.lproj/InfoPlist.strings" <<'RU'
+"NSFaceIDUsageDescription" = "Вход на рабочий стол Parrot через Tor";
+"NSNetworkVolumesUsageDescription" = "Диск с файлами Parrot в Finder";
+RU
 plutil -lint -s "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"

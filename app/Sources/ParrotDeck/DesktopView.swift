@@ -31,14 +31,14 @@ struct DesktopView: View {
             .onChange(of: model.resumed) { desk.resumed() }
             #if os(macOS)
             .navigationTitle(machine.name)
-            .navigationSubtitle(desk.stage == .connected ? desk.route == .direct ? "Прямое соединение" : "Через Tor" : "")
+            .navigationSubtitle(desk.stage == .connected ? desk.route == .direct ? L("Direct connection", "Прямое соединение") : L("Over Tor", "Через Tor") : "")
             .toolbar {
                 ToolbarItemGroup {
-                    Button("Вставить буфер Mac", systemImage: "doc.on.clipboard") { desk.sendClipboard() }
-                        .help("Отправить буфер обмена Mac в Parrot: текст, картинку или файлы")
+                    Button(L("Paste Mac clipboard", "Вставить буфер Mac"), systemImage: "doc.on.clipboard") { desk.sendClipboard() }
+                        .help(L("Send the Mac clipboard to Parrot: text, a picture or files", "Отправить буфер обмена Mac в Parrot: текст, картинку или файлы"))
                         .disabled(desk.stage != .connected)
-                    Toggle(isOn: $commandIsSuper) { Label("Command как Super", systemImage: "command") }
-                        .help("Сочетания с Command уходят в Hyprland. Во весь экран: Control+Command+F.")
+                    Toggle(isOn: $commandIsSuper) { Label(L("Command as Super", "Command как Super"), systemImage: "command") }
+                        .help(L("Command shortcuts go to Hyprland. Full screen: Control+Command+F.", "Сочетания с Command уходят в Hyprland. Во весь экран: Control+Command+F."))
                 }
             }
             #else
@@ -53,9 +53,9 @@ struct DesktopView: View {
         if case .failed(let e) = desk.stage {
             panel {
                 RouteLine(route: desk.route, tor: model.tor, broken: true)
-                Text("Нет связи с \(machine.name)").font(.title2.weight(.semibold))
+                Text(L("No connection to \(machine.name)", "Нет связи с \(machine.name)")).font(.title2.weight(.semibold))
                 Text(e).foregroundStyle(.secondary).multilineTextAlignment(.center).textSelection(.enabled)
-                Button("Повторить") { desk.retry() }.mainButton().controlSize(.large)
+                Button(L("Try again", "Повторить")) { desk.retry() }.mainButton().controlSize(.large)
             }
         } else if waiting {
             panel {
@@ -76,18 +76,18 @@ struct DesktopView: View {
     #if os(iOS)
     private var menu: some View {
         Menu {
-            Button("Вставить буфер iPad", systemImage: "doc.on.clipboard") { desk.sendClipboard() }.disabled(desk.stage != .connected)
-            Toggle("Command как Super", systemImage: "command", isOn: $commandIsSuper)
-            Button("Подключиться заново", systemImage: "arrow.clockwise") { desk.retry() }
+            Button(L("Paste iPad clipboard", "Вставить буфер iPad"), systemImage: "doc.on.clipboard") { desk.sendClipboard() }.disabled(desk.stage != .connected)
+            Toggle(L("Command as Super", "Command как Super"), systemImage: "command", isOn: $commandIsSuper)
+            Button(L("Reconnect", "Подключиться заново"), systemImage: "arrow.clockwise") { desk.retry() }
             Divider()
-            Button("Закрыть рабочий стол", systemImage: "xmark") { dismiss() }
+            Button(L("Close desktop", "Закрыть рабочий стол"), systemImage: "xmark") { dismiss() }
         } label: {
             Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(width: 40, height: 40).contentShape(.circle)
         }
         .glass(.circle, interactive: true)
         .padding(14)
         .environment(\.colorScheme, .dark)
-        .accessibilityLabel("Меню рабочего стола")
+        .accessibilityLabel(L("Desktop menu", "Меню рабочего стола"))
     }
     #endif
 }
@@ -100,7 +100,7 @@ private struct NoticeView: View {
             if notice.busy { Spin() }
             Text(notice.text).fixedSize(horizontal: false, vertical: true)
             if let a = notice.action { Button(a) { close(); notice.run?() }.mainButton() }
-            if !notice.busy { Button("Закрыть", systemImage: "xmark", action: close).labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary) }
+            if !notice.busy { Button(L("Close", "Закрыть"), systemImage: "xmark", action: close).labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary) }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
         .frame(maxWidth: 560)

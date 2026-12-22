@@ -36,7 +36,7 @@ public struct DigitalOcean: Sendable {
     public init(token: String) { self.token = token }
 
     private struct APIError: Decodable { let message: String? }
-    public struct NotFound: LocalizedError { public var errorDescription: String? { "Объект не найден в DigitalOcean" } }
+    public struct NotFound: LocalizedError { public var errorDescription: String? { L("Not found in DigitalOcean", "Объект не найден в DigitalOcean") } }
 
     @discardableResult
     private func call(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil) async throws -> Data {
@@ -54,11 +54,11 @@ public struct DigitalOcean: Sendable {
         guard (200..<300).contains(code) else {
             let text = (try? JSONDecoder().decode(APIError.self, from: data))?.message ?? ""
             switch code {
-            case 401: throw DeckError("DigitalOcean не принял токен. Проверьте, что он не отозван.")
-            case 403: throw DeckError("Токену не хватает прав: \(text)")
+            case 401: throw DeckError(L("DigitalOcean rejected the token. Check that it has not been revoked.", "DigitalOcean не принял токен. Проверьте, что он не отозван."))
+            case 403: throw DeckError(L("The token lacks permissions: \(text)", "Токену не хватает прав: \(text)"))
             case 404: throw NotFound()
-            case 429: throw DeckError("DigitalOcean ограничил частоту запросов. Подождите минуту.")
-            default: throw DeckError("DigitalOcean ответил \(code): \(text)")
+            case 429: throw DeckError(L("DigitalOcean is limiting requests. Wait a minute.", "DigitalOcean ограничил частоту запросов. Подождите минуту."))
+            default: throw DeckError(L("DigitalOcean answered \(code): \(text)", "DigitalOcean ответил \(code): \(text)"))
             }
         }
         return data
@@ -66,7 +66,7 @@ public struct DigitalOcean: Sendable {
 
     private func get<T: Decodable>(_ path: String, key: String, query: [String: String] = [:], as: T.Type) async throws -> T {
         let d = try await call("GET", path, query: query)
-        return try JSONDecoder().decode([String: Lossy<T>].self, from: d)[key]?.value ?? { throw DeckError("Неожиданный ответ DigitalOcean на /\(path)") }()
+        return try JSONDecoder().decode([String: Lossy<T>].self, from: d)[key]?.value ?? { throw DeckError(L("Unexpected DigitalOcean response to /\(path)", "Неожиданный ответ DigitalOcean на /\(path)")) }()
     }
     /// Skips sibling keys (links, meta) that have a different shape.
     private struct Lossy<T: Decodable>: Decodable {
@@ -133,7 +133,7 @@ public struct DigitalOcean: Sendable {
         let have = try await get("domains/\(zone)/records", key: "domain_records", query: ["type": "A", "name": host], as: [Record].self)
         if have.contains(where: { $0.data == ip }) { return true }
         if let r = have.first {
-            throw DeckError("У \(host) уже есть A-запись на \(r.data). Исправьте её на \(ip) сами или выберите другое имя.")
+            throw DeckError(L("\(host) already has an A record for \(r.data). Change it to \(ip) yourself or choose another name.", "У \(host) уже есть A-запись на \(r.data). Исправьте её на \(ip) сами или выберите другое имя."))
         }
         try await call("POST", "domains/\(zone)/records", body: ["type": "A", "name": label, "data": ip, "ttl": 300])
         return true

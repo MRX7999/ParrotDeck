@@ -208,7 +208,7 @@ func (s *server) takeCeremony(id, kind string) (ceremony, error) {
 	v, ok := s.ceremonies[id]
 	delete(s.ceremonies, id)
 	if !ok || v.kind != kind || time.Now().After(v.expires) {
-		return ceremony{}, errors.New("запрос устарел, попробуйте ещё раз")
+		return ceremony{}, errors.New("the request has expired, try again")
 	}
 	return v, nil
 }
@@ -221,7 +221,7 @@ func (s *server) enrollBegin(w http.ResponseWriter, r *http.Request) {
 	var q struct{ Token string }
 	json.NewDecoder(r.Body).Decode(&q)
 	if !s.mayEnroll(r, q.Token) {
-		fail(w, 403, errors.New("ссылка для добавления ключа недействительна или истекла"))
+		fail(w, 403, errors.New("the link for adding a key is invalid or has expired"))
 		return
 	}
 	u := s.st.user()
@@ -244,13 +244,13 @@ func (s *server) enrollFinish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.mayEnroll(r, cer.token) {
-		fail(w, 403, errors.New("ссылка для добавления ключа истекла"))
+		fail(w, 403, errors.New("the link for adding a key has expired"))
 		return
 	}
 	cred, err := s.wa.FinishRegistration(s.st.user(), *cer.data, r)
 	if err != nil {
 		log.Printf("enroll from %s failed: %s", clientIP(r), detail(err))
-		fail(w, 400, errors.New("ключ не принят"))
+		fail(w, 400, errors.New("the key was not accepted"))
 		return
 	}
 	name := strings.TrimSpace(r.URL.Query().Get("name"))
@@ -299,7 +299,7 @@ func (s *server) loginFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		log.Printf("login from %s failed: %s", clientIP(r), detail(err))
-		fail(w, 401, errors.New("вход не выполнен: ключ не подошёл"))
+		fail(w, 401, errors.New("sign-in failed: the key does not match"))
 		return
 	}
 	log.Printf("login from %s", clientIP(r))
@@ -345,7 +345,7 @@ func (s *server) nativeExchange(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	sum := sha256.Sum256([]byte(r.PostForm.Get("verifier")))
 	if !ok || time.Now().After(v.expires) || base64.RawURLEncoding.EncodeToString(sum[:]) != v.challenge {
-		http.Error(w, "Код входа недействителен. Войдите ещё раз.", http.StatusForbidden)
+		http.Error(w, "The sign-in code is not valid. Sign in again.", http.StatusForbidden)
 		return
 	}
 	s.startSession(w)
@@ -358,7 +358,7 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 	ses := s.session(r)
 	vnc, err := net.DialTimeout("unix", s.c.VNC, 3*time.Second)
 	if err != nil {
-		fail(w, 503, errors.New("рабочий стол ещё не запущен"))
+		fail(w, 503, errors.New("the desktop is not running yet"))
 		return
 	}
 	defer vnc.Close()
@@ -400,7 +400,7 @@ func (s *server) callHelper(w http.ResponseWriter, path string, body any) {
 	resp, err := s.helper.Post("http://helper"+path, "application/json", bytes.NewReader(b))
 	if err != nil {
 		log.Print(err)
-		fail(w, 502, errors.New("служба управления не отвечает"))
+		fail(w, 502, errors.New("the control service does not answer"))
 		return
 	}
 	defer resp.Body.Close()
@@ -427,16 +427,16 @@ func (s *server) guard(auth bool, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || r.URL.Path == "/ws" {
 			if r.Header.Get("Origin") != s.origin {
-				fail(w, 403, errors.New("чужой Origin"))
+				fail(w, 403, errors.New("foreign Origin"))
 				return
 			}
 		}
 		if auth && s.session(r) == nil {
-			fail(w, 401, errors.New("нужен вход"))
+			fail(w, 401, errors.New("sign-in required"))
 			return
 		}
 		if !auth && !s.allow(clientIP(r)) {
-			fail(w, 429, errors.New("слишком много попыток, подождите минуту"))
+			fail(w, 429, errors.New("too many attempts, wait a minute"))
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
@@ -448,7 +448,7 @@ func (s *server) guard(auth bool, h http.HandlerFunc) http.HandlerFunc {
 func (s *server) guardNative(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.allow(clientIP(r)) {
-			http.Error(w, "Слишком много попыток, подождите минуту", http.StatusTooManyRequests)
+			http.Error(w, "Too many attempts, wait a minute", http.StatusTooManyRequests)
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
@@ -500,7 +500,7 @@ func (s *server) routes() http.Handler {
 	m.HandleFunc("DELETE /api/keys/{id}", s.guard(true, func(w http.ResponseWriter, r *http.Request) {
 		if id, ok := strings.CutPrefix(r.PathValue("id"), "device-"); ok {
 			if err := s.c.removeDevice(id); err != nil {
-				fail(w, 400, errors.New("ключ не найден"))
+				fail(w, 400, errors.New("key not found"))
 				return
 			}
 			writeJSON(w, 200, map[string]bool{"ok": true})
@@ -579,7 +579,7 @@ func serve(c config) error {
 		return err
 	}
 	var problem atomic.Value // why we are not ready yet; "" once everything is up
-	problem.Store("жду сертификат HTTPS")
+	problem.Store("waiting for the HTTPS certificate")
 
 	// Local health endpoint for the installer.
 	hs := filepath.Join(c.RunDir, "gw", "gw.sock")
@@ -615,7 +615,7 @@ func serve(c config) error {
 				break
 			}
 			if host == "" {
-				problem.Store("не удалось получить сертификат HTTPS. " + strings.Join(errs, " | "))
+				problem.Store("could not obtain the HTTPS certificate. " + strings.Join(errs, " | "))
 				time.Sleep(3 * time.Minute)
 			}
 		}
@@ -658,6 +658,6 @@ func issue(m *autocert.Manager, host string) error {
 	case err := <-ch:
 		return err
 	case <-time.After(2 * time.Minute):
-		return errors.New("центр сертификации не ответил за 2 минуты")
+		return errors.New("the certificate authority did not answer within 2 minutes")
 	}
 }

@@ -118,7 +118,7 @@ func (h *helper) open(w http.ResponseWriter, r *http.Request) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if _, err := os.Stat("/opt/parrotdeck/bin/hypr-rdp"); err != nil {
-		fail(w, 501, errors.New("RDP-сервер не установлен"))
+		fail(w, 501, errors.New("the RDP server is not installed"))
 		return
 	}
 	pass := randToken(15)
@@ -153,7 +153,7 @@ func (h *helper) open(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(250 * time.Millisecond)
 	}
 	h.stop(r.Context())
-	fail(w, 500, errors.New("RDP-сервер не ответил на порту 3389"))
+	fail(w, 500, errors.New("the RDP server did not answer on port 3389"))
 }
 
 func (h *helper) close(w http.ResponseWriter, r *http.Request) {

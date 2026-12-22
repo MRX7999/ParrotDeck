@@ -12,6 +12,8 @@ targets:
     sources:
       - Sources/ParrotDeck
       - iPad/Assets.xcassets
+      - path: iPad/ru.lproj/InfoPlist.strings
+        buildPhase: resources
       - path: ../build/server.tgz
         buildPhase: resources
     dependencies:
@@ -23,8 +25,8 @@ targets:
         CFBundleDisplayName: ParrotDeck
         CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "1"
-        CFBundleDevelopmentRegion: ru
-        CFBundleLocalizations: [ru]
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru]
         CFBundleURLTypes:
           - CFBundleURLName: local.parrotdeck.auth
             CFBundleURLSchemes: [parrotdeck]
@@ -34,7 +36,7 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSFaceIDUsageDescription: Вход на рабочий стол Parrot через Tor
+        NSFaceIDUsageDescription: Sign in to the Parrot desktop over Tor
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

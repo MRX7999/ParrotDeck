@@ -32,13 +32,13 @@ public struct SSHKey: Sendable {
 
     public init(file: String) throws {
         let b64 = file.split(separator: "\n").filter { !$0.hasPrefix("-----") }.joined()
-        guard let d = Data(base64Encoded: b64) else { throw DeckError("Файл ключа SSH повреждён") }
+        guard let d = Data(base64Encoded: b64) else { throw DeckError(L("The SSH key file is damaged", "Файл ключа SSH повреждён")) }
         var r = Reader(d)
-        guard try r.take(15) == Data("openssh-key-v1\0".utf8), try r.field() == Data("none".utf8) else { throw DeckError("Ключ SSH в другом формате или с паролем") }
+        guard try r.take(15) == Data("openssh-key-v1\0".utf8), try r.field() == Data("none".utf8) else { throw DeckError(L("The SSH key has another format or a passphrase", "Ключ SSH в другом формате или с паролем")) }
         _ = try r.field(); _ = try r.field(); _ = try r.take(4); _ = try r.field()
         var s = Reader(try r.field())
         _ = try s.take(8)
-        guard try s.field() == Self.type else { throw DeckError("Ключ SSH не ed25519") }
+        guard try s.field() == Self.type else { throw DeckError(L("The SSH key is not ed25519", "Ключ SSH не ed25519")) }
         _ = try s.field()
         try self.init(seed: try s.field().prefix(32), comment: String(decoding: try s.field(), as: UTF8.self))
     }
@@ -47,7 +47,7 @@ public struct SSHKey: Sendable {
         var d: Data
         init(_ d: Data) { self.d = Data(d) }
         mutating func take(_ n: Int) throws -> Data {
-            guard d.count >= n else { throw DeckError("Файл ключа SSH повреждён") }
+            guard d.count >= n else { throw DeckError(L("The SSH key file is damaged", "Файл ключа SSH повреждён")) }
             defer { d = Data(d.dropFirst(n)) }
             return Data(d.prefix(n))
         }
@@ -60,7 +60,7 @@ public struct SSHKey: Sendable {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         // Created with the right mode from the start: the key must never be readable by others, even for a moment.
         try? FileManager.default.removeItem(at: url)
-        guard FileManager.default.createFile(atPath: url.path, contents: Data(file.utf8), attributes: [.posixPermissions: 0o600]) else { throw DeckError("Не удалось сохранить ключ SSH") }
+        guard FileManager.default.createFile(atPath: url.path, contents: Data(file.utf8), attributes: [.posixPermissions: 0o600]) else { throw DeckError(L("Could not save the SSH key", "Не удалось сохранить ключ SSH")) }
         try Data((publicLine + "\n").utf8).write(to: url.appendingPathExtension("pub"))
     }
 
@@ -84,7 +84,7 @@ public struct OnionKey: Sendable {
     let key: Curve25519.KeyAgreement.PrivateKey
     public init() { key = .init() }
     public init(base64: String) throws {
-        guard let d = Data(base64Encoded: base64) else { throw DeckError("Ключ Tor повреждён") }
+        guard let d = Data(base64Encoded: base64) else { throw DeckError(L("The Tor key is damaged", "Ключ Tor повреждён")) }
         key = try .init(rawRepresentation: d)
     }
     public var base64: String { key.rawRepresentation.base64EncodedString() }
@@ -112,6 +112,6 @@ public struct OnionKey: Sendable {
     }
     public func save(to u: URL) throws {
         try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        guard FileManager.default.createFile(atPath: u.path, contents: Data(base64.utf8), attributes: [.posixPermissions: 0o600]) else { throw DeckError("Не удалось сохранить ключ Tor") }
+        guard FileManager.default.createFile(atPath: u.path, contents: Data(base64.utf8), attributes: [.posixPermissions: 0o600]) else { throw DeckError(L("Could not save the Tor key", "Не удалось сохранить ключ Tor")) }
     }
 }

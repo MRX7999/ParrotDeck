@@ -59,19 +59,19 @@ func (s *server) guest() http.HandlerFunc {
 		}},
 		FlushInterval: -1,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			fail(w, 502, errors.New("гостевые дополнения не отвечают"))
+			fail(w, 502, errors.New("guest additions do not answer"))
 		},
 		ErrorLog: log.New(io.Discard, "", 0),
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		upgrade := r.Header.Get("Upgrade") != ""
 		if (upgrade || r.Method != http.MethodGet) && r.Header.Get("Origin") != s.origin {
-			fail(w, 403, errors.New("чужой Origin"))
+			fail(w, 403, errors.New("foreign Origin"))
 			return
 		}
 		ses := s.session(r)
 		if ses == nil {
-			fail(w, 401, errors.New("нужен вход"))
+			fail(w, 401, errors.New("sign-in required"))
 			return
 		}
 		ctx, cancel := context.WithDeadline(r.Context(), ses.expires)
@@ -358,7 +358,7 @@ func (a *agent) audio(w http.ResponseWriter, r *http.Request) {
 func safeName(n string) (string, error) {
 	n = path.Base("/" + strings.ReplaceAll(n, "\\", "/"))
 	if n == "/" || n == "." || n == ".." || strings.ContainsRune(n, 0) || len(n) > 240 {
-		return "", errors.New("недопустимое имя файла")
+		return "", errors.New("invalid file name")
 	}
 	return n, nil
 }
@@ -400,7 +400,7 @@ func (a *agent) upload(w http.ResponseWriter, r *http.Request) {
 	}
 	var st syscall.Statfs_t
 	if syscall.Statfs(dir, &st) == nil && r.ContentLength > int64(st.Bavail)*int64(st.Bsize)-(512<<20) {
-		fail(w, 507, errors.New("на диске Parrot не хватает места"))
+		fail(w, 507, errors.New("not enough space on the Parrot disk"))
 		return
 	}
 	tmp, err := os.CreateTemp(dir, ".upload-*")
@@ -414,7 +414,7 @@ func (a *agent) upload(w http.ResponseWriter, r *http.Request) {
 		err = e
 	}
 	if err != nil || r.ContentLength >= 0 && n != r.ContentLength {
-		fail(w, 400, errors.New("файл дошёл не полностью"))
+		fail(w, 400, errors.New("the file arrived incomplete"))
 		return
 	}
 	os.Chmod(tmp.Name(), 0o644)
@@ -439,7 +439,7 @@ func (a *agent) pasteBatch(w http.ResponseWriter, r *http.Request) {
 	dir, ok := a.batchDir(r.URL.Query().Get("batch"))
 	l, err := os.ReadDir(dir)
 	if !ok || err != nil || len(l) == 0 {
-		fail(w, 400, errors.New("нечего вставлять"))
+		fail(w, 400, errors.New("nothing to paste"))
 		return
 	}
 	s := "copy"
@@ -463,7 +463,7 @@ func (a *agent) pasteBatch(w http.ResponseWriter, r *http.Request) {
 func (a *agent) setImage(w http.ResponseWriter, r *http.Request) {
 	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, clipLimit))
 	if err != nil || http.DetectContentType(b) != "image/png" {
-		fail(w, 400, errors.New("нужна картинка PNG до 24 МБ"))
+		fail(w, 400, errors.New("a PNG picture up to 24 MB is needed"))
 		return
 	}
 	if err := a.copyTo("image/png", b); err != nil {
@@ -478,7 +478,7 @@ func (a *agent) image(w http.ResponseWriter, r *http.Request) {
 	b := a.pics[r.PathValue("id")]
 	a.mu.Unlock()
 	if b == nil {
-		fail(w, 404, errors.New("картинки уже нет в буфере"))
+		fail(w, 404, errors.New("the picture is no longer on the clipboard"))
 		return
 	}
 	w.Header().Set("Content-Type", "image/png")
@@ -494,7 +494,7 @@ func (a *agent) file(w http.ResponseWriter, r *http.Request) {
 	l := a.sets[r.PathValue("id")]
 	a.mu.Unlock()
 	if err != nil || n < 0 || n >= len(l) {
-		fail(w, 404, errors.New("файл больше не предлагается, скопируйте его ещё раз"))
+		fail(w, 404, errors.New("the file is no longer offered, copy it again"))
 		return
 	}
 	it := l[n]
@@ -508,7 +508,7 @@ func (a *agent) file(w http.ResponseWriter, r *http.Request) {
 	if !it.Dir {
 		f, err := os.Open(it.path)
 		if err != nil {
-			fail(w, 404, errors.New("файл не открылся"))
+			fail(w, 404, errors.New("the file did not open"))
 			return
 		}
 		defer f.Close()
@@ -552,7 +552,7 @@ func (a *agent) share(w http.ResponseWriter, r *http.Request) {
 	n := len(a.subs)
 	a.mu.Unlock()
 	if n == 0 {
-		http.Error(w, "ни одно устройство сейчас не подключено к рабочему столу", 503)
+		http.Error(w, "no device is connected to the desktop right now", 503)
 		return
 	}
 	var items []fileItem
@@ -562,7 +562,7 @@ func (a *agent) share(w http.ResponseWriter, r *http.Request) {
 		} else if it, ok := item(s); ok {
 			items = append(items, it)
 		} else {
-			http.Error(w, "не файл и не ссылка: "+s, 400)
+			http.Error(w, "neither a file nor a link: "+s, 400)
 			return
 		}
 	}

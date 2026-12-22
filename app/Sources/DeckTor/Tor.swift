@@ -1,5 +1,6 @@
 import CTor
 import Darwin
+@_exported import DeckText
 import Foundation
 import IPtProxy
 
@@ -69,7 +70,7 @@ public actor Tor {
     private func launch(_ directory: URL, _ store: Bridges) async throws -> Int {
         dir = directory
         useBridges = await store.enabled
-        state = .starting(0, "Запускаю Tor")
+        state = .starting(0, L("Starting Tor", "Запускаю Tor"))
         if control == nil { try boot() }
         if !useBridges {
             try await configure([])
@@ -78,7 +79,7 @@ public actor Tor {
             // What worked last time goes first, then from the least conspicuous to the most available.
             // Later stages keep the earlier bridges.
             var set: [String] = await store.custom
-            var last: Error = TorError("Нет ни одного моста")
+            var last: Error = TorError(L("There are no bridges", "Нет ни одного моста"))
             var done = false
             let favourite = await store.worked
             for stage in Self.transports.sorted(by: { a, b in a == favourite && b != favourite }) {
@@ -123,9 +124,9 @@ public actor Tor {
         let kept = UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>.allocate(capacity: argv.count + 1)
         argv.append(nil)
         kept.initialize(from: argv, count: argv.count)
-        guard tor_main_configuration_set_command_line(cfg, Int32(args.count), kept) == 0 else { throw TorError("Tor не принял настройки") }
+        guard tor_main_configuration_set_command_line(cfg, Int32(args.count), kept) == 0 else { throw TorError(L("Tor rejected its settings", "Tor не принял настройки")) }
         let fd = tor_main_configuration_setup_control_socket(cfg)
-        guard fd >= 0 else { throw TorError("Tor не открыл управляющий канал") }
+        guard fd >= 0 else { throw TorError(L("Tor did not open its control channel", "Tor не открыл управляющий канал")) }
         let c = Control(fd)
         control = c
         let box = Unchecked(cfg)
@@ -141,11 +142,11 @@ public actor Tor {
 
     private func died(_ code: Int32) {
         control = nil
-        state = .failed("Tor остановился (код \(code)). Перезапустите приложение.")
+        state = .failed(L("Tor stopped (code \(code)). Restart the app.", "Tor остановился (код \(code)). Перезапустите приложение."))
     }
 
     private func configure(_ bridges: [String]) async throws {
-        guard let control else { throw TorError("Tor не запущен") }
+        guard let control else { throw TorError(L("Tor is not running", "Tor не запущен")) }
         try await control.send("SETCONF DisableNetwork=1")
         if bridges.isEmpty {
             try await control.send("RESETCONF UseBridges Bridge ClientTransportPlugin")
@@ -166,24 +167,24 @@ public actor Tor {
             try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             proxy = IPtProxyController(d.path, enableLogging: false, unsafeLogging: false, logLevel: "ERROR", transportEvents: nil)
         }
-        guard let proxy else { throw TorError("Не запустились мосты Tor") }
+        guard let proxy else { throw TorError(L("Tor bridges did not start", "Не запустились мосты Tor")) }
         if proxy.port(name) == 0 { try proxy.start(name, proxy: nil) }
         let p = proxy.port(name)
-        guard p > 0 else { throw TorError("Мост \(name) не запустился") }
+        guard p > 0 else { throw TorError(L("The \(name) bridge did not start", "Мост \(name) не запустился")) }
         return p
     }
 
     /// Fails when nothing has moved for `seconds`; slow but steady progress is allowed to finish.
     private func bootstrap(seconds: Double) async throws {
-        guard let control else { throw TorError("Tor не запущен") }
+        guard let control else { throw TorError(L("Tor is not running", "Tor не запущен")) }
         var best = -1, since = Date()
         while true {
             try Task.checkCancellation()
             let s = try await control.send("GETINFO status/bootstrap-phase").joined()
             let p = s.firstMatch(of: #/PROGRESS=(\d+)/#).flatMap { Int($0.1) } ?? 0
-            if p > best { best = p; since = Date(); state = .starting(p, "Подключаюсь к Tor") }
+            if p > best { best = p; since = Date(); state = .starting(p, L("Connecting to Tor", "Подключаюсь к Tor")) }
             if p >= 100 { return }
-            if Date().timeIntervalSince(since) > seconds { throw TorError("Tor не подключился: мосты не отвечают (остановился на \(max(best, 0))%)") }
+            if Date().timeIntervalSince(since) > seconds { throw TorError(L("Tor did not connect: the bridges do not answer (stopped at \(max(best, 0))%)", "Tor не подключился: мосты не отвечают (остановился на \(max(best, 0))%)")) }
             try await Task.sleep(for: .milliseconds(700))
         }
     }
@@ -217,7 +218,7 @@ public actor Tor {
     /// iPadOS freezes the app in the background and cuts its sockets, so connections are rebuilt on return.
     public func revive(bridges store: Bridges) async {
         guard state == .ready, let control else { return }
-        state = .starting(0, "Восстанавливаю Tor")
+        state = .starting(0, L("Restoring Tor", "Восстанавливаю Tor"))
         if let proxy { for t in Self.transports where proxy.port(t) != 0 { proxy.stop(t) } }
         do {
             var set: [String] = []
@@ -241,7 +242,7 @@ public actor Tor {
         a.sin_addr.s_addr = inet_addr("127.0.0.1")
         var n = socklen_t(MemoryLayout<sockaddr_in>.size)
         let ok = withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, n) == 0 && getsockname(s, $0, &n) == 0 } }
-        guard s >= 0, ok else { throw TorError("Нет свободного порта для Tor") }
+        guard s >= 0, ok else { throw TorError(L("No free port for Tor", "Нет свободного порта для Tor")) }
         return Int(UInt16(bigEndian: a.sin_port))
     }
 }
@@ -272,12 +273,12 @@ private final class Control: @unchecked Sendable {
     }
 
     private func exchange(_ command: String) throws -> [String] {
-        guard open else { throw TorError("Tor остановлен") }
+        guard open else { throw TorError(L("Tor is stopped", "Tor остановлен")) }
         let out = Array((command + "\r\n").utf8)
         var sent = 0
         while sent < out.count {
             let n = out.withUnsafeBytes { write(fd, $0.baseAddress! + sent, out.count - sent) }
-            guard n > 0 else { open = false; throw TorError("Tor не принимает команды") }
+            guard n > 0 else { open = false; throw TorError(L("Tor does not accept commands", "Tor не принимает команды")) }
             sent += n
         }
         var lines: [String] = []
@@ -305,7 +306,7 @@ private final class Control: @unchecked Sendable {
             }
             var b = [UInt8](repeating: 0, count: 8192)
             let n = read(fd, &b, b.count)
-            guard n > 0 else { open = false; throw TorError("Tor не отвечает") }
+            guard n > 0 else { open = false; throw TorError(L("Tor does not answer", "Tor не отвечает")) }
             buffer.append(contentsOf: b[0..<n])
         }
     }

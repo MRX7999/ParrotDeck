@@ -1,0 +1,132 @@
+// English is written in the page itself; this file holds Russian. The apps pass their own language, a browser remembers the choice.
+
+const passed = window.deckRoute?.lang ?? new URLSearchParams(location.hash.slice(1)).get('lang');
+if (passed) localStorage.setItem('lang', passed);
+export const lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en';
+
+const ru = {
+  'guest additions do not answer': 'гостевые дополнения не отвечают',
+  'foreign Origin': 'чужой Origin',
+  'sign-in required': 'нужен вход',
+  'invalid file name': 'недопустимое имя файла',
+  'not enough space on the Parrot disk': 'на диске Parrot не хватает места',
+  'the file arrived incomplete': 'файл дошёл не полностью',
+  'nothing to paste': 'нечего вставлять',
+  'a PNG picture up to 24 MB is needed': 'нужна картинка PNG до 24 МБ',
+  'the picture is no longer on the clipboard': 'картинки уже нет в буфере',
+  'the file is no longer offered, copy it again': 'файл больше не предлагается, скопируйте его ещё раз',
+  'the file did not open': 'файл не открылся',
+  'no device is connected to the desktop right now': 'ни одно устройство сейчас не подключено к рабочему столу',
+  'neither a file nor a link: ': 'не файл и не ссылка: ',
+  'the request has expired, try again': 'запрос устарел, попробуйте ещё раз',
+  'the link for adding a key is invalid or has expired': 'ссылка для добавления ключа недействительна или истекла',
+  'the link for adding a key has expired': 'ссылка для добавления ключа истекла',
+  'the key was not accepted': 'ключ не принят',
+  'sign-in failed: the key does not match': 'вход не выполнен: ключ не подошёл',
+  'The sign-in code is not valid. Sign in again.': 'Код входа недействителен. Войдите ещё раз.',
+  'the desktop is not running yet': 'рабочий стол ещё не запущен',
+  'the control service does not answer': 'служба управления не отвечает',
+  'too many attempts, wait a minute': 'слишком много попыток, подождите минуту',
+  'Too many attempts, wait a minute': 'Слишком много попыток, подождите минуту',
+  'key not found': 'ключ не найден',
+  'waiting for the HTTPS certificate': 'жду сертификат HTTPS',
+  'could not obtain the HTTPS certificate. ': 'не удалось получить сертификат HTTPS. ',
+  'the certificate authority did not answer within 2 minutes': 'центр сертификации не ответил за 2 минуты',
+  'the RDP server is not installed': 'RDP-сервер не установлен',
+  'the RDP server did not answer on port 3389': 'RDP-сервер не ответил на порту 3389',
+  'the last key cannot be removed': 'нельзя удалить последний ключ',
+  'the device is not registered': 'устройство не зарегистрировано',
+  'Sign-in failed. Try again.': 'Вход не выполнен. Попробуйте ещё раз.',
+  'The port opens for 10 minutes and only for your current address. The password works once: a new request cancels the old one. A session already in progress is not interrupted.': 'Порт откроется на 10 минут только для вашего текущего адреса. Пароль одноразовый: новый запрос отменяет старый. Уже начатый сеанс не прервётся.',
+  'Drop the files to put them into Parrot Downloads': 'Отпустите, и файлы окажутся в «Загрузках» Parrot',
+  'Text for Parrot, or what was copied there': 'Текст для Parrot или скопированное там',
+  'Hold Super for the next key': 'Удержать Super для следующей клавиши',
+  'Sound from Parrot on this device': 'Звук из Parrot на этом устройстве',
+  'Copy to this device': 'Скопировать на это устройство',
+  'Connecting to the desktop': 'Подключаюсь к рабочему столу',
+  'On-screen keyboard input': 'Ввод с экранной клавиатуры',
+  'Take from this device': 'Взять из буфера устройства',
+  'Close window, Super+Q': 'Закрыть окно, Super+Q',
+  'Parrot desktop': 'Рабочий стол Parrot',
+  'Apps, Super+D': 'Приложения, Super+D',
+  'Restart session': 'Перезапустить сеанс',
+  'Send to Parrot': 'Отправить в Parrot',
+  'Connect over RDP': 'Подключение по RDP',
+  'Copy password': 'Скопировать пароль',
+  'Terminal, Super+T': 'Терминал, Super+T',
+  'Show toolbar': 'Показать панель',
+  'Key name': 'Название ключа',
+  'Files, Super+E': 'Файлы, Super+E',
+  'Full screen': 'Во весь экран',
+  'Hide toolbar': 'Скрыть панель',
+  'Add key': 'Добавить ключ',
+  'Close window': 'Закрыть окно',
+  'Shared clipboard': 'Буфер обмена',
+  'User': 'Пользователь',
+  'Close port': 'Закрыть порт',
+  'Open for': 'Открыто для',
+  'Open RDP': 'Открыть RDP',
+  'Apps': 'Приложения',
+  'Keyboard': 'Клавиатура',
+  'Computer': 'Компьютер',
+  '.rdp file': 'Файл .rdp',
+  'Terminal': 'Терминал',
+  'Close': 'Закрыть',
+  'Access': 'Доступ',
+  'Password': 'Пароль',
+  'Files': 'Файлы',
+  'Clipboard': 'Буфер',
+  'Sign out': 'Выйти',
+  'Sound': 'Звук',
+  'The request was cancelled or has expired. Try again.': 'Запрос отменён или истёк. Попробуйте ещё раз.',
+  'This device already has a key. Sign in with it.': 'На этом устройстве ключ уже добавлен. Войдите с ним.',
+  'The connection goes over Tor. Confirm with your fingerprint, face or device passcode.': 'Связь идёт через Tor. Подтвердите вход отпечатком, лицом или кодом устройства.',
+  'Passkey sign-in opens in a system window.': 'Вход с passkey откроется в системном окне.',
+  'Sign in with passkey': 'Войти с passkey',
+  'Sign in': 'Войти',
+  'Add a passkey': 'Добавьте passkey',
+  'Save the key in Apple Passwords to have it on both Mac and iPad. The link works once.': 'Сохраните ключ в «Паролях» Apple, тогда он будет и на Mac, и на iPad. Ссылка одноразовая.',
+  'Create key': 'Создать ключ',
+  'No key has been added yet. Open the link from the ParrotDeck app on your Mac.': 'Ключ ещё не добавлен. Откройте ссылку из приложения ParrotDeck на Mac.',
+  'Confirm with your fingerprint, face or device passcode.': 'Подтвердите вход отпечатком, лицом или кодом устройства.',
+  'Done': 'Готово',
+  'You can return to ParrotDeck.': 'Возвращайтесь в ParrotDeck.',
+  'The desktop is not answering yet, trying again': 'Рабочий стол пока не отвечает, пробую снова',
+  'this device, over Tor': 'этого устройства, через Tor',
+  'Remove': 'Удалить',
+  'All open programs in Parrot will close. Restart the session?': 'Все открытые программы на Parrot закроются. Перезапустить сеанс?',
+  'Text copied in Parrot': 'В Parrot скопирован текст',
+  'Picture copied in Parrot': 'В Parrot скопирована картинка',
+  'Copied in Parrot': 'Скопировано в Parrot',
+  'Parrot is sending': 'Parrot передаёт',
+  'Open': 'Открыть',
+  'Copy here': 'Скопировать сюда',
+  'Save here': 'Сохранить здесь',
+  'A whole folder is easier to pass through Shared folders in ParrotDeck': 'Папку целиком удобнее отдать через «Общие папки» в ParrotDeck',
+  'The connection was lost, the file was not sent': 'Связь прервалась, файл не передан',
+  'Error {0}': 'Ошибка {0}',
+  'Device key for signing in over Tor, added {0}': 'Ключ устройства для входа через Tor, добавлен {0}',
+  'Added {0}': 'Добавлен {0}',
+  'Remove the key “{0}”?': 'Удалить ключ «{0}»?',
+  'Open this link here: {0}': 'Открыть здесь ссылку: {0}',
+  '{0} files': 'файлов: {0}',
+  'Sending to Parrot: {0}, {1}%': 'Передаю в Parrot: {0}, {1}%',
+  'In Parrot Downloads: {0}': 'В «Загрузках» Parrot: {0}',
+};
+
+export const t = (en, ...args) => ((lang === 'ru' && ru[en]) || en).replace(/\{(\d)\}/g, (_, i) => args[i]);
+export const unit = i => (lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'])[i];
+
+export function translatePage(native) {
+  document.documentElement.lang = lang;
+  if (lang === 'ru') {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const s = w.currentNode.data.trim(); if (ru[s]) w.currentNode.data = ru[s]; }
+    for (const a of ['title', 'aria-label', 'placeholder']) for (const e of document.querySelectorAll(`[${a}]`)) e.setAttribute(a, t(e.getAttribute(a)));
+  }
+  for (const b of document.querySelectorAll('.lang')) {
+    b.hidden = native;
+    b.textContent = lang === 'ru' ? 'English' : 'Русский';
+    b.onclick = () => { localStorage.setItem('lang', lang === 'ru' ? 'en' : 'ru'); location.reload(); };
+  }
+}

@@ -27,7 +27,7 @@ public struct DeviceKey: Sendable {
             k = DeviceKey(id: id, blob: P256.Signing.PrivateKey().rawRepresentation, hardware: false)
         }
         let d = try JSONEncoder().encode(Saved(id: k.id, blob: k.blob, hardware: k.hardware))
-        guard FileManager.default.createFile(atPath: file.path, contents: d, attributes: [.posixPermissions: 0o600]) else { throw DeckError("Не удалось сохранить ключ устройства") }
+        guard FileManager.default.createFile(atPath: file.path, contents: d, attributes: [.posixPermissions: 0o600]) else { throw DeckError(L("Could not save the device key", "Не удалось сохранить ключ устройства")) }
         return k
     }
 
@@ -42,7 +42,7 @@ public struct DeviceKey: Sendable {
 
     func sign(_ d: Data) async throws -> Data {
         let c = LAContext()
-        c.localizedReason = "войти на рабочий стол Parrot"
+        c.localizedReason = L("sign in to the Parrot desktop", "войти на рабочий стол Parrot")
         if hardware {
             return try await Task.detached { try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: blob, authenticationContext: c).signature(for: d).derRepresentation }.value
         }
@@ -51,13 +51,13 @@ public struct DeviceKey: Sendable {
         #else
         let ask = true
         #endif
-        if ask { guard try await c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: c.localizedReason) else { throw DeckError("Вход отменён") } }
+        if ask { guard try await c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: c.localizedReason) else { throw DeckError(L("Sign-in cancelled", "Вход отменён")) } }
         return try P256.Signing.PrivateKey(rawRepresentation: blob).signature(for: d).derRepresentation
     }
 
     /// Signs in and returns the session cookie. An unknown device registers itself over SSH first.
     public static func signIn(_ m: Machine, _ route: Router.Route, deviceName: String) async throws -> [HTTPCookie] {
-        guard let base = m.url(tor: route != .direct), let host = m.host else { throw DeckError("У сервера нет адреса") }
+        guard let base = m.url(tor: route != .direct), let host = m.host else { throw DeckError(L("The server has no address", "У сервера нет адреса")) }
         let k = try load()
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = route == .direct ? 20 : 60
@@ -76,16 +76,16 @@ public struct DeviceKey: Sendable {
         }
         var (d, code) = try await post("api/device/begin", ["device": k.id])
         if code == 404 {
-            guard let ssh = SSH(m) else { throw DeckError("Нет доступа к серверу по SSH") }
+            guard let ssh = SSH(m) else { throw DeckError(L("No SSH access to the server", "Нет доступа к серверу по SSH")) }
             _ = try await ssh.check("/opt/parrotdeck/bin/deck-device add \(k.id) \(try k.publicKey) \(deviceName.shellQuoted)")
             (d, code) = try await post("api/device/begin", ["device": k.id])
         }
         struct Begin: Decodable { let challenge: String }
-        guard code == 200, let b = try? JSONDecoder().decode(Begin.self, from: d) else { throw DeckError("Сервер не начал вход (код \(code))") }
+        guard code == 200, let b = try? JSONDecoder().decode(Begin.self, from: d) else { throw DeckError(L("The server did not start the sign-in (code \(code))", "Сервер не начал вход (код \(code))")) }
         let sig = try await k.sign(Data("ParrotDeck device sign-in\n\(host)\n\(k.id)\n\(b.challenge)".utf8))
         (d, code) = try await post("api/device/finish", ["device": k.id, "challenge": b.challenge, "signature": sig.base64URL])
         let cookies = c.httpCookieStorage?.cookies(for: base) ?? []
-        guard (200..<400).contains(code), !cookies.isEmpty else { throw DeckError(code == 403 ? String(decoding: d, as: UTF8.self) : "Сервер не принял вход (код \(code))") }
+        guard (200..<400).contains(code), !cookies.isEmpty else { throw DeckError(code == 403 ? serverText(String(decoding: d, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) : L("The server rejected the sign-in (code \(code))", "Сервер не принял вход (код \(code))")) }
         return cookies
     }
 }

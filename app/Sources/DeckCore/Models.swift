@@ -1,3 +1,4 @@
+@_exported import DeckText
 import Foundation
 
 public enum Edition: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -64,22 +65,22 @@ public struct Machine: Codable, Identifiable, Hashable, Sendable {
         return URL(string: "https://\(host)\(port)/")
     }
 
-    public static let steps: [(id: String, title: String)] = [
-        ("droplet", "Создание сервера"),
-        ("ssh", "Первая загрузка Debian 13"),
-        ("base", "Подготовка системы"),
-        ("repo", "Репозитории Parrot"),
-        ("core", "Переход на Parrot OS"),
-        ("kernel", "Ядро Parrot"),
-        ("desktop", "Рабочий стол Hyprland"),
-        ("rdp", "Сервер RDP"),
-        ("tor", "Запасной канал через Tor"),
-        ("guest", "Гостевые дополнения"),
-        ("user", "Пользователь"),
-        ("services", "Шлюз passkey и firewall"),
-        ("reboot", "Перезагрузка"),
-        ("verify", "Сертификат и проверка"),
-    ]
+    public static var steps: [(id: String, title: String)] { [
+        ("droplet", L("Creating the server", "Создание сервера")),
+        ("ssh", L("First boot of Debian 13", "Первая загрузка Debian 13")),
+        ("base", L("Preparing the system", "Подготовка системы")),
+        ("repo", L("Parrot repositories", "Репозитории Parrot")),
+        ("core", L("Converting to Parrot OS", "Переход на Parrot OS")),
+        ("kernel", L("Parrot kernel", "Ядро Parrot")),
+        ("desktop", L("Hyprland desktop", "Рабочий стол Hyprland")),
+        ("rdp", L("RDP server", "Сервер RDP")),
+        ("tor", L("Backup channel over Tor", "Запасной канал через Tor")),
+        ("guest", L("Guest additions", "Гостевые дополнения")),
+        ("user", L("User account", "Пользователь")),
+        ("services", L("Passkey gateway and firewall", "Шлюз passkey и firewall")),
+        ("reboot", L("Restarting", "Перезагрузка")),
+        ("verify", L("Certificate and checks", "Сертификат и проверка")),
+    ] }
 }
 
 public struct DeckError: LocalizedError, Sendable {

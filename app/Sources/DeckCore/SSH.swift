@@ -33,7 +33,7 @@ public struct SSH: Sendable {
                     var out = Data()
                     for try await b in s.output { out.append(contentsOf: b.readableBytesView) }
                     _ = await send
-                    return Result(code: Int32(s.exitCode ?? 255), out: String(decoding: out, as: UTF8.self), err: s.exitCode == nil ? "связь прервалась" : s.errorText)
+                    return Result(code: Int32(s.exitCode ?? 255), out: String(decoding: out, as: UTF8.self), err: s.exitCode == nil ? L("the connection was lost", "связь прервалась") : s.errorText)
                 } onCancel: { s.close() }
             }
         } catch is CancellationError {
@@ -46,7 +46,7 @@ public struct SSH: Sendable {
 
     public func check(_ command: String, stdin: Data? = nil, timeout: TimeInterval = 60) async throws -> String {
         let r = try await run(command, stdin: stdin, timeout: timeout)
-        guard r.code == 0 else { throw DeckError("Сервер: \(r.err.isEmpty ? "код \(r.code)" : r.err.trimmingCharacters(in: .whitespacesAndNewlines))") }
+        guard r.code == 0 else { throw DeckError(L("Server: \(r.err.isEmpty ? "code \(r.code)" : r.err.trimmingCharacters(in: .whitespacesAndNewlines))", "Сервер: \(r.err.isEmpty ? "код \(r.code)" : r.err.trimmingCharacters(in: .whitespacesAndNewlines))")) }
         return r.out.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -59,7 +59,9 @@ public struct SSH: Sendable {
     }
 }
 
-struct TimeoutError: LocalizedError { var errorDescription: String? { "сервер не ответил вовремя" } }
+/// The port is open, but the SSH handshake never finishes. A booting server does not behave like this; a filter on the way does.
+struct StallError: LocalizedError { var errorDescription: String? { L("the connection opens, but the server's answers do not arrive: it looks blocked on the way", "соединение открывается, но ответы сервера не доходят: похоже на блокировку по пути") } }
+struct TimeoutError: LocalizedError { var errorDescription: String? { L("the server did not answer in time", "сервер не ответил вовремя") } }
 
 func limit<T: Sendable>(_ seconds: TimeInterval, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
     try await withThrowingTaskGroup(of: T.self) { g in
@@ -132,7 +134,7 @@ private struct Auth: NIOSSHClientUserAuthenticationDelegate {
     let key: NIOSSHPrivateKey
     let once = Once()
     func nextAuthenticationType(availableMethods: NIOSSHAvailableUserAuthenticationMethods, nextChallengePromise p: EventLoopPromise<NIOSSHUserAuthenticationOffer?>) {
-        guard availableMethods.contains(.publicKey), !once.used else { return p.fail(DeckError("Сервер не принял ключ SSH этого устройства")) }
+        guard availableMethods.contains(.publicKey), !once.used else { return p.fail(DeckError(L("The server did not accept this device's SSH key", "Сервер не принял ключ SSH этого устройства"))) }
         once.used = true
         p.succeed(.init(username: "root", serviceName: "", offer: .privateKey(.init(privateKey: key))))
     }
@@ -143,7 +145,7 @@ private struct HostKey: NIOSSHClientServerAuthenticationDelegate {
     let expected: String
     func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise p: EventLoopPromise<Void>) {
         let got = String(openSSHPublicKey: hostKey).split(separator: " ").prefix(2).joined(separator: " ")
-        got == expected ? p.succeed(()) : p.fail(DeckError("Ключ сервера не совпал с сохранённым. Соединение разорвано: это может быть подмена."))
+        got == expected ? p.succeed(()) : p.fail(DeckError(L("The server key does not match the saved one. The connection was closed: this may be an impersonation attempt.", "Ключ сервера не совпал с сохранённым. Соединение разорвано: это может быть подмена.")))
     }
 }
 
@@ -162,7 +164,7 @@ private final class ErrorCatcher: ChannelInboundHandler {
         context.close(promise: nil)
     }
     func channelInactive(context: ChannelHandlerContext) {
-        ready?.fail(first ?? DeckError("сервер закрыл соединение")); ready = nil
+        ready?.fail(first ?? DeckError(L("the server closed the connection", "сервер закрыл соединение"))); ready = nil
         context.fireChannelInactive()
     }
 }
@@ -180,7 +182,7 @@ actor SSHPool {
             try Task.checkCancellation()
             drop(m, lane)
             // A connection that has been idle may turn out to be dead; a fresh one has already told the truth.
-            guard reused else { await Router.shared.failed(m, route); throw error }
+            guard reused else { await Router.shared.failed(m, route, stalled: error is StallError); throw error }
             return try await exec(try await connect(m, k, route), command)
         }
     }
@@ -227,19 +229,21 @@ actor SSHPool {
                     }
                 }
                 .connect(host: host, port: port).get()
-        } catch { ready.fail(error); throw DeckError("нет связи с \(m.ip ?? host): \(short(error))") }
-        let late = loop.scheduleTask(in: .seconds(route == .direct ? 15 : 60)) { ch.close(promise: nil) }
+        } catch { ready.fail(error); throw DeckError(L("no connection to \(m.ip ?? host): \(short(error))", "нет связи с \(m.ip ?? host): \(short(error))")) }
+        // NIOSSHHandler keeps the end of the connection to itself, so without this a server that goes silent would be waited for forever.
+        ch.closeFuture.whenComplete { _ in ready.fail(DeckError(L("the server closed the connection", "сервер закрыл соединение"))) }
+        let late = loop.scheduleTask(in: .seconds(route == .direct ? 15 : 60)) { ready.fail(StallError()); ch.close(promise: nil) }
         defer { late.cancel() }
-        do { try await ready.futureResult.get() } catch let e as DeckError where route == .direct { throw e } catch {
+        do { try await ready.futureResult.get() } catch let e as DeckError where route == .direct { throw e } catch let e as StallError where route == .direct { throw e } catch {
             let why = (error as? DeckError)?.text ?? short(error)
-            throw DeckError(route == .direct ? "SSH: \(why)" : "через Tor сервер не ответил (\(why))")
+            throw DeckError(route == .direct ? "SSH: \(why)" : L("the server did not answer over Tor (\(why))", "через Tor сервер не ответил (\(why))"))
         }
         return ch
     }
 
     private static func short(_ e: Error) -> String {
-        if let e = e as? NIOConnectionError { return e.connectionErrors.first.map { short($0.error) } ?? "адрес не найден" }
-        if let e = e as? ChannelError, case .connectTimeout = e { return "время ожидания вышло" }
+        if let e = e as? NIOConnectionError { return e.connectionErrors.first.map { short($0.error) } ?? L("address not found", "адрес не найден") }
+        if let e = e as? ChannelError, case .connectTimeout = e { return L("timed out", "время ожидания вышло") }
         if let e = e as? IOError { return String(cString: strerror(e.errnoCode)) }
         return e.localizedDescription
     }

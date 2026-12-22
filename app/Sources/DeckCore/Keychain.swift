@@ -27,7 +27,7 @@ public enum Keychain {
         q[kSecAttrLabel as String] = "ParrotDeck: DigitalOcean"
         let s = SecItemAdd(q as CFDictionary, nil)
         if s != errSecSuccess {
-            throw DeckError("Связка ключей не сохранила токен: \(SecCopyErrorMessageString(s, nil) as String? ?? "код \(s)")")
+            throw DeckError(L("The keychain did not save the token: \(SecCopyErrorMessageString(s, nil) as String? ?? "code \(s)")", "Связка ключей не сохранила токен: \(SecCopyErrorMessageString(s, nil) as String? ?? "код \(s)")"))
         }
     }
 }

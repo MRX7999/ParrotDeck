@@ -105,8 +105,8 @@ final class DesktopModel: NSObject, ObservableObject {
                 let r = try await Router.shared.route(machine)
                 try Task.checkCancellation()
                 route = r
-                guard let u = machine.url(tor: r != .direct) else { throw DeckError("У сервера нет адреса") }
-                var info: [String: Any] = ["tor": r != .direct]
+                guard let u = machine.url(tor: r != .direct) else { throw DeckError(L("The server has no address", "У сервера нет адреса")) }
+                var info: [String: Any] = ["tor": r != .direct, "lang": Language.current.rawValue]
                 if let a = try await Router.shared.rdp(machine, r) { info["rdp"] = a }
                 let json = String(decoding: try JSONSerialization.data(withJSONObject: info), as: UTF8.self)
                 let c = web.configuration
@@ -130,7 +130,7 @@ final class DesktopModel: NSObject, ObservableObject {
         guard (e as NSError).code != NSURLErrorCancelled else { return }
         // The direct way has just closed: choose again before bothering the user.
         if route == .direct, !triedAgain { triedAgain = true; retry(); return }
-        stage = .failed("Сервер \(machine.host ?? "") не открылся: \(e.localizedDescription)")
+        stage = .failed(L("The server \(machine.host ?? "") did not open: \(e.localizedDescription)", "Сервер \(machine.host ?? "") не открылся: \(e.localizedDescription)"))
     }
     private var triedAgain = false
 
@@ -194,23 +194,23 @@ final class DesktopModel: NSObject, ObservableObject {
         let png = p.hasImages ? p.image?.pngData() : nil
         #endif
         if let png, png.count < 24_000_000 { js("return deckNative.image(d)", ["d": png.base64EncodedString()]) }
-        else if !auto { say("В буфере нет текста, картинки или файлов") }
+        else if !auto { say(L("There is no text, picture or file on the clipboard", "В буфере нет текста, картинки или файлов")) }
     }
 
     private func send(_ files: [URL], _ auto: Bool) {
         let v = files.map { try? $0.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey]) }
         if v.contains(where: { $0?.isDirectory == true }) {
-            if !auto { say("Папки удобнее отдать через «Общие папки» на главном экране") }
+            if !auto { say(L("Folders are easier to pass through Shared folders on the main screen", "Папки удобнее отдать через «Общие папки» на главном экране")) }
             return
         }
         let total = v.reduce(Int64(0)) { $0 + Int64($1?.fileSize ?? 0) }
-        guard total <= Self.pasteLimit else { if !auto { say("Больше 500 МБ: положите файлы в общую папку") }; return }
+        guard total <= Self.pasteLimit else { if !auto { say(L("Over 500 MB: put the files into a shared folder", "Больше 500 МБ: положите файлы в общую папку")) }; return }
         if auto, total > Self.autoLimit {
-            return say("В буфере файлы, \(total.bytes)", "Передать в Parrot") { [weak self] in self?.send(files, false) }
+            return say(L("Files on the clipboard, \(total.bytes)", "В буфере файлы, \(total.bytes)"), L("Send to Parrot", "Передать в Parrot")) { [weak self] in self?.send(files, false) }
         }
-        busy("Передаю в Parrot: \(total.bytes)") { f in
+        busy(L("Sending to Parrot: \(total.bytes)", "Передаю в Parrot: \(total.bytes)")) { f in
             try await f.paste(files)
-            return "Файлы в буфере Parrot: вставьте их там через Ctrl+V"
+            return L("The files are on the Parrot clipboard: paste them there with Ctrl+V", "Файлы в буфере Parrot: вставьте их там через Ctrl+V")
         }
     }
 
@@ -218,25 +218,25 @@ final class DesktopModel: NSObject, ObservableObject {
         let total = items.reduce(Int64(0)) { $0 + $1.size }
         #if os(macOS)
         let get = { [weak self] in
-            self?.busy("Забираю из Parrot: \(total.bytes)") { f in
+            self?.busy(L("Getting from Parrot: \(total.bytes)", "Забираю из Parrot: \(total.bytes)")) { f in
                 let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ParrotDeck/\(UUID().uuidString)")
                 let l = try await f.download(id, items, to: dir)
                 Platform.board.clearContents()
                 Platform.board.writeObjects(l as [NSURL])
                 self?.sentChange = Platform.board.changeCount
-                return items.count == 1 ? "«\(items[0].name)» в буфере Mac" : "Файлов в буфере Mac: \(l.count)"
+                return items.count == 1 ? L("“\(items[0].name)” is on the Mac clipboard", "«\(items[0].name)» в буфере Mac") : L("Files on the Mac clipboard: \(l.count)", "Файлов в буфере Mac: \(l.count)")
             }
         }
-        if total <= Self.fetchLimit { get() } else { say("В Parrot скопировано \(total.bytes)", "Забрать на Mac") { get() } }
+        if total <= Self.fetchLimit { get() } else { say(L("Copied in Parrot: \(total.bytes)", "В Parrot скопировано \(total.bytes)"), L("Get on this Mac", "Забрать на Mac")) { get() } }
         #else
-        say(items.count == 1 ? "В Parrot скопирован «\(items[0].name)», \(total.bytes)" : "В Parrot скопировано файлов: \(items.count), \(total.bytes)", "Сохранить на iPad") { [weak self] in self?.save(id, items) }
+        say(items.count == 1 ? L("Copied in Parrot: “\(items[0].name)”, \(total.bytes)", "В Parrot скопирован «\(items[0].name)», \(total.bytes)") : L("Files copied in Parrot: \(items.count), \(total.bytes)", "В Parrot скопировано файлов: \(items.count), \(total.bytes)"), L("Save on iPad", "Сохранить на iPad")) { [weak self] in self?.save(id, items) }
         #endif
     }
 
     private func save(_ id: String, _ items: [GuestFiles.Item]) {
-        busy("Скачиваю: \(items.reduce(Int64(0)) { $0 + $1.size }.bytes)") { f in
+        busy(L("Downloading: \(items.reduce(Int64(0)) { $0 + $1.size }.bytes)", "Скачиваю: \(items.reduce(Int64(0)) { $0 + $1.size }.bytes)")) { f in
             let l = try await f.download(id, items, to: Platform.downloads)
-            return Platform.isMac ? "Сохранено в «Загрузки»" : "Сохранено в «Файлы», папка ParrotDeck: \(l.count == 1 ? l[0].lastPathComponent : "\(l.count)")"
+            return Platform.isMac ? L("Saved to Downloads", "Сохранено в «Загрузки»") : L("Saved to Files, ParrotDeck folder: \(l.count == 1 ? l[0].lastPathComponent : "\(l.count)")", "Сохранено в «Файлы», папка ParrotDeck: \(l.count == 1 ? l[0].lastPathComponent : "\(l.count)")")
         }
     }
 
@@ -269,9 +269,9 @@ final class DesktopModel: NSObject, ObservableObject {
             do {
                 let r = try await Router.shared.route(machine)
                 if r != .direct || device { try await byDevice(r) } else if try await !byPasskey() {
-                    say("Вход с passkey отменён", "Войти по \(Self.sensor)") { [weak self] in self?.signIn(device: true) }
+                    say(L("Passkey sign-in cancelled", "Вход с passkey отменён"), L("Sign in with \(Self.sensor)", "Войти по \(Self.sensor)")) { [weak self] in self?.signIn(device: true) }
                 }
-            } catch let e as LAError where [.userCancel, .systemCancel, .appCancel].contains(e.code) {} catch { say("Войти не удалось: \(error.localizedDescription)", "Повторить") { [weak self] in self?.signIn(device: device) } }
+            } catch let e as LAError where [.userCancel, .systemCancel, .appCancel].contains(e.code) {} catch { say(L("Could not sign in: \(error.localizedDescription)", "Войти не удалось: \(error.localizedDescription)"), L("Try again", "Повторить")) { [weak self] in self?.signIn(device: device) } }
         }
     }
     private var signing: Task<Void, Never>?
@@ -294,9 +294,9 @@ final class DesktopModel: NSObject, ObservableObject {
         let s = LabTrust.session(.ephemeral)
         defer { s.finishTasksAndInvalidate() }
         let (d, _) = try await s.data(from: base.appendingPathComponent("api/state"))
-        var link = base.absoluteString + "#native=\(challenge)"
+        var link = base.absoluteString + "#native=\(challenge)&lang=\(Language.current.rawValue)"
         if try !JSONDecoder().decode(State.self, from: d).enrolled {
-            guard let a = MachineAdmin(machine) else { throw DeckError("Нет доступа к серверу по SSH") }
+            guard let a = MachineAdmin(machine) else { throw DeckError(L("No SSH access to the server", "Нет доступа к серверу по SSH")) }
             link = try await a.enrollLink().absoluteString + "&native=\(challenge)"
         }
         guard let url = URL(string: link), let back = try await authenticate(url),
@@ -327,7 +327,7 @@ final class DesktopModel: NSObject, ObservableObject {
             }
             s.presentationContextProvider = self
             auth = s
-            if !s.start() { c.resume(throwing: DeckError("система не открыла окно входа")) }
+            if !s.start() { c.resume(throwing: DeckError(L("the system did not open the sign-in window", "система не открыла окно входа"))) }
         }
     }
 
@@ -339,7 +339,7 @@ final class DesktopModel: NSObject, ObservableObject {
         #if os(macOS)
         let ws = NSWorkspace.shared
         guard let app = ws.urlForApplication(withBundleIdentifier: "com.microsoft.rdc.macos") else {
-            return say("Нужен клиент Windows App. Подойдёт и другой клиент RDP: адрес, имя и пароль показаны в окне.", "Открыть App Store") {
+            return say(L("Windows App is needed. Any other RDP client works too: the address, name and password are shown in the window.", "Нужен клиент Windows App. Подойдёт и другой клиент RDP: адрес, имя и пароль показаны в окне."), L("Open App Store", "Открыть App Store")) {
                 ws.open(URL(string: "macappstore://apps.apple.com/app/id1295203466")!)
             }
         }
@@ -350,7 +350,7 @@ final class DesktopModel: NSObject, ObservableObject {
         Platform.copy(password, secret: true)
         shared = f
         #endif
-        say("Пароль RDP скопирован: вставьте его в клиенте")
+        say(L("RDP password copied: paste it into the client", "Пароль RDP скопирован: вставьте его в клиенте"))
     }
 }
 
@@ -421,8 +421,8 @@ extension DesktopModel: WKNavigationDelegate, WKUIDelegate {
         #if os(macOS)
         let a = NSAlert()
         a.messageText = m
-        a.addButton(withTitle: "Да")
-        a.addButton(withTitle: "Отмена")
+        a.addButton(withTitle: L("Yes", "Да"))
+        a.addButton(withTitle: L("Cancel", "Отмена"))
         return a.runModal() == .alertFirstButtonReturn
         #else
         var top = w.window?.rootViewController
@@ -430,8 +430,8 @@ extension DesktopModel: WKNavigationDelegate, WKUIDelegate {
         guard let top else { return false }
         return await withCheckedContinuation { c in
             let a = UIAlertController(title: nil, message: m, preferredStyle: .alert)
-            a.addAction(UIAlertAction(title: "Отмена", style: .cancel) { _ in c.resume(returning: false) })
-            a.addAction(UIAlertAction(title: "Да", style: .default) { _ in c.resume(returning: true) })
+            a.addAction(UIAlertAction(title: L("Cancel", "Отмена"), style: .cancel) { _ in c.resume(returning: false) })
+            a.addAction(UIAlertAction(title: L("Yes", "Да"), style: .default) { _ in c.resume(returning: true) })
             top.present(a, animated: true)
         }
         #endif
@@ -445,7 +445,7 @@ extension DesktopModel: ASWebAuthenticationPresentationContextProviding {
     func presentationAnchor(for s: ASWebAuthenticationSession) -> ASPresentationAnchor { web.window ?? ASPresentationAnchor() }
 }
 
-extension Int64 { var bytes: String { formatted(.byteCount(style: .file).locale(Locale(identifier: "ru_RU"))) } }
+extension Int64 { var bytes: String { formatted(.byteCount(style: .file).locale(Language.current.locale)) } }
 
 enum Preview {
     private static func file(_ id: UUID) -> URL { Paths.base.appendingPathComponent("previews/\(id.uuidString).jpg") }

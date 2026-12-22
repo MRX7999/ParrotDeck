@@ -20,16 +20,16 @@ struct ProgressPane: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Spacer(minLength: 60)
                     Text(machine.name).font(.headline).opacity(0.75)
-                    Text(failed ? "Установка остановилась" : steps[current].title).font(.system(size: 34, weight: .bold)).contentTransition(.opacity)
+                    Text(failed ? L("Setup stopped", "Установка остановилась") : steps[current].title).font(.system(size: 34, weight: .bold)).contentTransition(.opacity)
                     HStack(spacing: 5) {
                         ForEach(steps.indices, id: \.self) { i in
                             Capsule().fill(i < current ? Color.white : i == current ? (failed ? .orange : .white.opacity(0.65)) : .white.opacity(0.2)).frame(height: 5)
                         }
                     }
                     HStack {
-                        Text("Шаг \(current + 1) из \(steps.count)").monospacedDigit()
+                        Text(L("Step \(current + 1) of \(steps.count)", "Шаг \(current + 1) из \(steps.count)")).monospacedDigit()
                         Spacer()
-                        if !failed { Text("Обычно 15–30 минут") }
+                        if !failed { Text(L("Usually 15–30 minutes", "Обычно 15–30 минут")) }
                     }
                     .font(.callout).opacity(0.8)
                 }
@@ -45,11 +45,11 @@ struct ProgressPane: View {
                         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
                         .background(.orange.opacity(0.12), in: .rect(cornerRadius: 20, style: .continuous))
                 } else {
-                    Text("Приложение можно закрыть: установка идёт на сервере и продолжится без него.").foregroundStyle(.secondary)
+                    Text(L("You can close the app: setup runs on the server and continues without it.", "Приложение можно закрыть: установка идёт на сервере и продолжится без него.")).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 10) {
-                    if failed { Button("Продолжить установку") { model.retry(machine) }.mainButton().disabled(model.isBusy(machine.id)) }
-                    Button(showLog ? "Скрыть журнал" : "Показать журнал") { withAnimation(.smooth) { showLog.toggle() } }.sideButton()
+                    if failed { Button(L("Continue setup", "Продолжить установку")) { model.retry(machine) }.mainButton().disabled(model.isBusy(machine.id)) }
+                    Button(showLog ? L("Hide log", "Скрыть журнал") : L("Show log", "Показать журнал")) { withAnimation(.smooth) { showLog.toggle() } }.sideButton()
                     if let ip = machine.ip { Text(ip).font(.callout.monospaced()).foregroundStyle(.secondary).textSelection(.enabled) }
                     Spacer()
                     DeleteButton(machine: machine)
@@ -69,7 +69,7 @@ struct LogView: View {
     var body: some View {
         ScrollViewReader { p in
             ScrollView {
-                Text(text.isEmpty ? "Журнал появится, когда сервер ответит." : text)
+                Text(text.isEmpty ? L("The log appears when the server answers.", "Журнал появится, когда сервер ответит.") : text)
                     .font(.system(size: 11, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,14 +89,14 @@ struct DeleteButton: View {
     @State private var busy = false
     private var guest: Bool { machine.guest == true }
     var body: some View {
-        Button(guest ? "Убрать с этого устройства" : "Удалить сервер", role: .destructive) { asking = true }
+        Button(guest ? L("Remove from this device", "Убрать с этого устройства") : L("Delete server", "Удалить сервер"), role: .destructive) { asking = true }
             .foregroundStyle(.red)
             .sideButton()
             .disabled(busy)
-            .confirmationDialog(guest ? "Убрать \(machine.name)?" : "Удалить \(machine.name)?", isPresented: $asking, titleVisibility: .visible) {
-                Button(guest ? "Убрать" : "Удалить навсегда", role: .destructive) { busy = true; Task { await model.delete(machine); busy = false } }
+            .confirmationDialog(guest ? L("Remove \(machine.name)?", "Убрать \(machine.name)?") : L("Delete \(machine.name)?", "Удалить \(machine.name)?"), isPresented: $asking, titleVisibility: .visible) {
+                Button(guest ? L("Remove", "Убрать") : L("Delete permanently", "Удалить навсегда"), role: .destructive) { busy = true; Task { await model.delete(machine); busy = false } }
             } message: {
-                Text(guest ? "Сервер продолжит работать. Чтобы вернуть его сюда, понадобится новый код." : "Сервер и все файлы на нём исчезнут без возможности восстановления. Списания за него прекратятся.")
+                Text(guest ? L("The server keeps running. To bring it back here you will need a new code.", "Сервер продолжит работать. Чтобы вернуть его сюда, понадобится новый код.") : L("The server and every file on it are deleted and cannot be recovered. Billing for it stops.", "Сервер и все файлы на нём исчезнут без возможности восстановления. Списания за него прекратятся."))
             }
     }
 }
@@ -128,8 +128,8 @@ struct ReadyView: View {
                 }
                 HStack {
                     if machine.guest != true {
-                        Button("Обновить установку") { model.retryReady(machine) }.sideButton().disabled(off)
-                            .help("Заново раскладывает шлюз и настройки из этой версии приложения. Файлы на сервере сохраняются, сеанс перезапустится.")
+                        Button(L("Update setup", "Обновить установку")) { model.retryReady(machine) }.sideButton().disabled(off)
+                            .help(L("Reinstalls the gateway and settings from this version of the app. Files on the server are kept, the session restarts.", "Заново раскладывает шлюз и настройки из этой версии приложения. Файлы на сервере сохраняются, сеанс перезапустится."))
                     }
                     Spacer()
                     DeleteButton(machine: machine)
@@ -166,7 +166,7 @@ struct ReadyView: View {
             }
             .buttonStyle(.plain)
             .disabled(off)
-            .accessibilityLabel("Открыть рабочий стол")
+            .accessibilityLabel(L("Open desktop", "Открыть рабочий стол"))
 
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .bottom, spacing: 8) { caption; Spacer(minLength: 0); buttons.padding(.bottom, 13) }
@@ -193,7 +193,7 @@ struct ReadyView: View {
         let line = RouteLine(route: model.routes[machine.id], tor: model.tor, broken: off)
         return HStack(spacing: 12) {
             line.frame(maxWidth: 230)
-            Text(off ? "Сервер выключен" : line.text).font(.callout).contentTransition(.numericText())
+            Text(off ? L("Server is off", "Сервер выключен") : line.text).font(.callout).contentTransition(.numericText())
         }
         .padding(.leading, 10).padding(.trailing, 18).padding(.vertical, 9)
         .glass(.capsule)
@@ -204,10 +204,10 @@ struct ReadyView: View {
     private var buttons: some View {
         HStack(spacing: 10) {
             if off, machine.guest != true {
-                Button(power == "off" ? "Включить" : "Подождите") { Task { await model.setPower(machine, on: true) } }.mainButton().disabled(power != "off")
+                Button(power == "off" ? L("Turn on", "Включить") : L("Please wait", "Подождите")) { Task { await model.setPower(machine, on: true) } }.mainButton().disabled(power != "off")
             } else {
-                if Platform.isMac { Button("Подключить iPad", systemImage: "ipad") { pairing = true }.sideButton() }
-                Button("Открыть", systemImage: "play.fill", action: open).mainButton().keyboardShortcut(.defaultAction)
+                if Platform.isMac { Button(L("Connect iPad", "Подключить iPad"), systemImage: "ipad") { pairing = true }.sideButton() }
+                Button(L("Open", "Открыть"), systemImage: "play.fill", action: open).mainButton().keyboardShortcut(.defaultAction)
             }
         }
         .controlSize(.large)
@@ -216,10 +216,10 @@ struct ReadyView: View {
     }
 
     private var folders: some View {
-        Tile("Общие папки", icon: "folder.fill") {
+        Tile(L("Shared folders", "Общие папки"), icon: "folder.fill") {
             let list = machine.shares ?? []
             if list.isEmpty {
-                Text("Папка с этого устройства появится в Parrot в каталоге Shared, пока открыт ParrotDeck.").foregroundStyle(.secondary)
+                Text(L("A folder from this device appears in Parrot under Shared while ParrotDeck is open.", "Папка с этого устройства появится в Parrot в каталоге Shared, пока открыт ParrotDeck.")).foregroundStyle(.secondary)
             }
             ForEach(list) { s in
                 HStack(spacing: 9) {
@@ -227,20 +227,20 @@ struct ReadyView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.name).lineLimit(1).truncationMode(.middle)
                         if case .failed(let e) = model.shareStates[s.id] { Text(e).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
-                        else if s.readOnly { Text("только чтение").font(.caption).foregroundStyle(.secondary) }
+                        else if s.readOnly { Text(L("read only", "только чтение")).font(.caption).foregroundStyle(.secondary) }
                     }
                     Spacer()
                     Menu {
-                        Toggle("Только чтение", isOn: Binding(get: { s.readOnly }, set: { var n = s; n.readOnly = $0; model.update(n, of: machine) }))
-                        Button("Убрать", systemImage: "minus.circle", role: .destructive) { model.update(s, of: machine, remove: true) }
+                        Toggle(L("Read only", "Только чтение"), isOn: Binding(get: { s.readOnly }, set: { var n = s; n.readOnly = $0; model.update(n, of: machine) }))
+                        Button(L("Remove", "Убрать"), systemImage: "minus.circle", role: .destructive) { model.update(s, of: machine, remove: true) }
                     } label: { Image(systemName: "ellipsis").frame(width: 24, height: 24) }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .accessibilityLabel("Настройки папки \(s.name)")
+                    .accessibilityLabel(L("Settings for \(s.name)", "Настройки папки \(s.name)"))
                 }
             }
             #if os(iOS)
             if !list.contains(where: { $0.bookmark.isEmpty }) {
-                Button("Папка ParrotDeck из «Файлов»", systemImage: "plus") {
+                Button(L("ParrotDeck folder from Files", "Папка ParrotDeck из «Файлов»"), systemImage: "plus") {
                     var n = machine
                     n.shares = list + [Share(name: Shares.name("iPad", in: machine), bookmark: Data())]
                     model.store(n)
@@ -249,64 +249,64 @@ struct ReadyView: View {
             }
             #else
             Divider()
-            Row("Файлы Parrot в Finder", note: model.disks[machine.id] == true ? "~/ParrotDeck/\(machine.name)" : nil) {
+            Row(L("Parrot files in Finder", "Файлы Parrot в Finder"), note: model.disks[machine.id] == true ? "~/ParrotDeck/\(machine.name)" : nil) {
                 if model.disks[machine.id] == false { Spin() }
-                else { Button(model.disks[machine.id] == true ? "Отключить" : "Подключить диск") { Task { await model.toggleDisk(machine) } }.sideButton().disabled(off) }
+                else { Button(model.disks[machine.id] == true ? L("Disconnect", "Отключить") : L("Mount disk", "Подключить диск")) { Task { await model.toggleDisk(machine) } }.sideButton().disabled(off) }
             }
             #endif
         } accessory: {
             if !(machine.shares ?? []).isEmpty {
-                Toggle("Общие папки", isOn: Binding(get: { model.sharing }, set: { model.sharing = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.small)
+                Toggle(L("Shared folders", "Общие папки"), isOn: Binding(get: { model.sharing }, set: { model.sharing = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.small)
             }
-            Button("Добавить папку", systemImage: "plus") { folder = true }.labelStyle(.iconOnly).sideButton()
+            Button(L("Add folder", "Добавить папку"), systemImage: "plus") { folder = true }.labelStyle(.iconOnly).sideButton()
         }
     }
 
     private var access: some View {
-        Tile("Доступ", icon: "person.badge.key.fill") {
-            Row("Ещё один passkey") { Button("Добавить") { run { Platform.open(try await model.admin(machine).enrollLink()) } }.sideButton().disabled(off || busy) }
-            Row("Пароль parrot", note: "для sudo и экрана блокировки") {
+        Tile(L("Access", "Доступ"), icon: "person.badge.key.fill") {
+            Row(L("Another passkey", "Ещё один passkey")) { Button(L("Add", "Добавить")) { run { Platform.open(try await model.admin(machine).enrollLink()) } }.sideButton().disabled(off || busy) }
+            Row(L("Parrot password", "Пароль parrot"), note: L("for sudo and the lock screen", "для sudo и экрана блокировки")) {
                 if let password {
                     Text(password).font(.body.monospaced()).textSelection(.enabled)
-                    Button("Скрыть", systemImage: "eye.slash") { self.password = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
-                } else { Button("Показать") { run { password = try await model.admin(machine).password() } }.sideButton().disabled(off || busy) }
+                    Button(L("Hide", "Скрыть"), systemImage: "eye.slash") { self.password = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
+                } else { Button(L("Show", "Показать")) { run { password = try await model.admin(machine).password() } }.sideButton().disabled(off || busy) }
             }
             #if os(macOS)
-            Row("Терминал") {
-                Button("Команда SSH") {
+            Row(L("Terminal", "Терминал")) {
+                Button(L("SSH command", "Команда SSH")) {
                     run {
                         let known = try SSH.knownHosts(machine)
                         Platform.copy("ssh -i '\(Paths.sshKey(of: machine).path)' -o IdentitiesOnly=yes -o 'UserKnownHostsFile=\"\(known.path)\"' parrot@\(machine.ip ?? "")")
                     }
                 }
-                .sideButton().help("Скопировать команду для Терминала")
+                .sideButton().help(L("Copy a command for Terminal", "Скопировать команду для Терминала"))
             }
             #endif
         }
     }
 
     private var tools: some View {
-        Tile("Инструменты безопасности", icon: "wrench.and.screwdriver.fill") {
+        Tile(L("Security tools", "Инструменты безопасности"), icon: "wrench.and.screwdriver.fill") {
             switch model.tools[machine.id] {
-            case "ready": Text("Полный набор Parrot установлен.").foregroundStyle(.secondary)
-            case "running": HStack { Spin(); Text("Ставятся в фоне, работать уже можно").foregroundStyle(.secondary) }
+            case "ready": Text(L("The full Parrot toolset is installed.", "Полный набор Parrot установлен.")).foregroundStyle(.secondary)
+            case "running": HStack { Spin(); Text(L("Installing in the background, you can already work", "Ставятся в фоне, работать уже можно")).foregroundStyle(.secondary) }
             case let t:
-                Text(t == "failed" ? "Установка не завершилась." : "Полный набор Parrot ставится в фоне и занимает много места на диске.").foregroundStyle(.secondary)
-                Button(t == "failed" ? "Повторить" : "Установить") { run { try await model.admin(machine).installTools(); model.tools[machine.id] = "running" } }.sideButton().disabled(off || busy)
+                Text(t == "failed" ? L("Installation did not finish.", "Установка не завершилась.") : L("The full Parrot toolset installs in the background and takes a lot of disk space.", "Полный набор Parrot ставится в фоне и занимает много места на диске.")).foregroundStyle(.secondary)
+                Button(t == "failed" ? L("Try again", "Повторить") : L("Install", "Установить")) { run { try await model.admin(machine).installTools(); model.tools[machine.id] = "running" } }.sideButton().disabled(off || busy)
             }
         }
     }
 
     private var server: some View {
-        Tile("Сервер", icon: "server.rack") {
-            Row(machine.priceMonthly.usd + " в месяц", note: "\(machine.region), \(machine.size)") {
+        Tile(L("Server", "Сервер"), icon: "server.rack") {
+            Row(machine.priceMonthly.usd + L(" per month", " в месяц"), note: "\(machine.region), \(machine.size)") {
                 switch power {
-                case "off": Button("Включить") { Task { await model.setPower(machine, on: true) } }.sideButton()
+                case "off": Button(L("Turn on", "Включить")) { Task { await model.setPower(machine, on: true) } }.sideButton()
                 case "starting", "stopping": Spin()
-                default: Button("Выключить") { Task { await model.setPower(machine, on: false) } }.sideButton()
+                default: Button(L("Turn off", "Выключить")) { Task { await model.setPower(machine, on: false) } }.sideButton()
                 }
             }
-            Text("DigitalOcean берёт деньги и за выключенный сервер. Списания прекращает только удаление.").font(.callout).foregroundStyle(.secondary)
+            Text(L("DigitalOcean also charges for a server that is off. Only deleting it stops billing.", "DigitalOcean берёт деньги и за выключенный сервер. Списания прекращает только удаление.")).font(.callout).foregroundStyle(.secondary)
         }
     }
 
@@ -354,35 +354,35 @@ struct PairView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Рабочий стол на iPad").font(.title2.weight(.bold))
+            Text(L("Desktop on iPad", "Рабочий стол на iPad")).font(.title2.weight(.bold))
             Picker("", selection: $app) {
-                Text("Приложение ParrotDeck").tag(true)
-                Text("Просто Safari").tag(false)
+                Text(L("ParrotDeck app", "Приложение ParrotDeck")).tag(true)
+                Text(L("Just Safari", "Просто Safari")).tag(false)
             }
             .pickerStyle(.segmented).labelsHidden()
             HStack(alignment: .top, spacing: 24) {
                 QRCode(url: app ? link : enroll).frame(width: 230, height: 230)
                 VStack(alignment: .leading, spacing: 12) {
                     if app {
-                        Text("Наведите камеру iPad на код и откройте ParrotDeck.")
-                        Text("Код открывает сервер полностью, вместе с SSH и запасным каналом Tor. Никому его не показывайте.").foregroundStyle(.secondary)
-                        Button(copied ? "Скопирован" : "Скопировать код") { if let link { Platform.copy(link.absoluteString, secret: true); copied = true } }.sideButton().disabled(link == nil)
+                        Text(L("Point the iPad camera at the code and open ParrotDeck.", "Наведите камеру iPad на код и откройте ParrotDeck."))
+                        Text(L("The code gives full access to the server, including SSH and the Tor backup channel. Do not show it to anyone.", "Код открывает сервер полностью, вместе с SSH и запасным каналом Tor. Никому его не показывайте.")).foregroundStyle(.secondary)
+                        Button(copied ? L("Copied", "Скопирован") : L("Copy code", "Скопировать код")) { if let link { Platform.copy(link.absoluteString, secret: true); copied = true } }.sideButton().disabled(link == nil)
                         if let invite {
-                            Button("Отменить этот код", role: .destructive) {
+                            Button(L("Revoke this code", "Отменить этот код"), role: .destructive) {
                                 Task { await model.perform { try await model.admin(machine).revoke(invite) }; dismiss() }
                             }
                             .buttonStyle(.plain).foregroundStyle(.red)
                         }
                     } else {
-                        Text("Откройте ссылку в Safari и создайте passkey. Она одноразовая и живёт 15 минут.")
-                        Text("«Поделиться» → «На экран „Домой“», и рабочий стол откроется как приложение.")
-                        Text("Работает только по прямому соединению.").foregroundStyle(.secondary)
+                        Text(L("Open the link in Safari and create a passkey. It works once and expires in 15 minutes.", "Откройте ссылку в Safari и создайте passkey. Она одноразовая и живёт 15 минут."))
+                        Text(L("Share → Add to Home Screen, and the desktop opens like an app.", "«Поделиться» → «На экран „Домой“», и рабочий стол откроется как приложение."))
+                        Text(L("Works over the direct connection only.", "Работает только по прямому соединению.")).foregroundStyle(.secondary)
                     }
                     if let error { Text(error).foregroundStyle(.red) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            HStack { Spacer(); Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction).mainButton() }
+            HStack { Spacer(); Button(L("Done", "Готово")) { dismiss() }.keyboardShortcut(.defaultAction).mainButton() }
         }
         .padding(26)
         .sheetSize(600)

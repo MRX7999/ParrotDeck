@@ -18,7 +18,7 @@ struct NewMachineView: View {
 
     /// The cheapest plan for each step of power; the rest are in the menu.
     private var picks: [(Size, String)] {
-        let want: [(Int, Int, String)] = [(2, 4096, "Попробовать"), (4, 8192, "Для работы"), (8, 16384, "Быстрый")]
+        let want: [(Int, Int, String)] = [(2, 4096, L("Try it out", "Попробовать")), (4, 8192, L("For work", "Для работы")), (8, 16384, L("Fast", "Быстрый"))]
         var out: [(Size, String)] = []
         for (cpu, mem, t) in want {
             if let s = sizes.filter({ $0.vcpus >= cpu && $0.memory >= mem }).min(by: { $0.price_monthly < $1.price_monthly }), !out.contains(where: { $0.0.slug == s.slug }) { out.append((s, t)) }
@@ -30,41 +30,41 @@ struct NewMachineView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    Text("Новый сервер").font(.system(size: 28, weight: .bold))
-                    group("Мощность", "Видеокарты на сервере нет, картинку рисует процессор.") {
+                    Text(L("New server", "Новый сервер")).font(.system(size: 28, weight: .bold))
+                    group(L("Performance", "Мощность"), L("The server has no graphics card, the processor draws the picture.", "Видеокарты на сервере нет, картинку рисует процессор.")) {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                             ForEach(picks, id: \.0.slug) { s, t in
                                 Choice(on: size == s.slug, tap: { size = s.slug }) {
                                     Text(t).font(.callout).foregroundStyle(.secondary)
                                     Text(s.price_monthly.usd).font(.title2.weight(.bold))
-                                    Text("\(s.vcpus) ядра · \(s.memory / 1024) ГБ".replacingOccurrences(of: "8 ядра", with: "8 ядер")).font(.callout)
-                                    Text("диск \(s.disk) ГБ").font(.caption).foregroundStyle(.secondary)
+                                    Text(L("\(s.vcpus) cores · \(s.memory / 1024) GB", "\(s.vcpus) ядра · \(s.memory / 1024) ГБ").replacingOccurrences(of: L("8 cores", "8 ядра"), with: L("8 cores", "8 ядер"))).font(.callout)
+                                    Text(L("\(s.disk) GB disk", "диск \(s.disk) ГБ")).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
                         HStack {
-                            Picker("Регион", selection: $region) { ForEach(model.regions) { Text($0.name).tag($0.slug) } }.fixedSize()
+                            Picker(L("Region", "Регион"), selection: $region) { ForEach(model.regions) { Text($0.name).tag($0.slug) } }.fixedSize()
                             Spacer()
-                            Picker("Все тарифы", selection: $size) { ForEach(sizes) { Text(Self.title($0)).tag($0.slug) } }.frame(maxWidth: 300)
+                            Picker(L("All plans", "Все тарифы"), selection: $size) { ForEach(sizes) { Text(Self.title($0)).tag($0.slug) } }.frame(maxWidth: 300)
                         }
                     }
-                    group("Состав", "Инструменты ставятся в фоне, когда рабочий стол уже доступен. Их можно добавить и позже.") {
+                    group(L("Contents", "Состав"), L("Tools install in the background once the desktop is available. You can also add them later.", "Инструменты ставятся в фоне, когда рабочий стол уже доступен. Их можно добавить и позже.")) {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
                             Choice(on: edition == .hyprland, tall: true, tap: { edition = .hyprland }) {
                                 Text("Hyprland").font(.headline)
-                                Text("Чистый рабочий стол Parrot").font(.callout).foregroundStyle(.secondary)
+                                Text(L("A clean Parrot desktop", "Чистый рабочий стол Parrot")).font(.callout).foregroundStyle(.secondary)
                             }
                             Choice(on: edition == .security, tall: true, tap: { edition = .security }) {
                                 Text("Hyprland Security").font(.headline)
-                                Text("И все инструменты безопасности").font(.callout).foregroundStyle(.secondary)
+                                Text(L("Plus every security tool", "И все инструменты безопасности")).font(.callout).foregroundStyle(.secondary)
                             }
                         }
                     }
-                    group("Имя и адрес", "Без домена адрес будет на sslip.io. Passkey привязан к адресу: при пересоздании сервера ключ придётся добавить заново, со своим доменом он сохранится.") {
-                        field("Имя", $name)
-                        if !nameOK { Text("Латинские строчные буквы, цифры и дефис; имя не должно повторяться").font(.caption).foregroundStyle(.red) }
-                        field("Свой домен, необязательно: parrot.example.com", $domain)
-                        if !domainOK { Text("Похоже на опечатку в домене").font(.caption).foregroundStyle(.red) }
+                    group(L("Name and address", "Имя и адрес"), L("Without a domain the address is on sslip.io. A passkey belongs to its address: after recreating the server you add it again, with your own domain it stays.", "Без домена адрес будет на sslip.io. Passkey привязан к адресу: при пересоздании сервера ключ придётся добавить заново, со своим доменом он сохранится.")) {
+                        field(L("Name", "Имя"), $name)
+                        if !nameOK { Text(L("Lowercase Latin letters, digits and hyphens; the name must be unique", "Латинские строчные буквы, цифры и дефис; имя не должно повторяться")).font(.caption).foregroundStyle(.red) }
+                        field(L("Your own domain, optional: parrot.example.com", "Свой домен, необязательно: parrot.example.com"), $domain)
+                        if !domainOK { Text(L("The domain looks mistyped", "Похоже на опечатку в домене")).font(.caption).foregroundStyle(.red) }
                     }
                 }
                 .padding(28)
@@ -74,18 +74,18 @@ struct NewMachineView: View {
                     if let e = model.catalogError {
                         Text(e).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
                         Spacer()
-                        Button("Повторить") { Task { await model.loadCatalog(); pick() } }.sideButton()
+                        Button(L("Try again", "Повторить")) { Task { await model.loadCatalog(); pick() } }.sideButton()
                     } else if model.sizes.isEmpty {
                         Spin()
-                        Text("Загружаю цены DigitalOcean").foregroundStyle(.secondary)
+                        Text(L("Loading DigitalOcean prices", "Загружаю цены DigitalOcean")).foregroundStyle(.secondary)
                     } else if let c = chosen {
-                        Text("\(c.price_hourly.usd) в час, списания начнутся сразу").font(.callout).foregroundStyle(.secondary)
+                        Text(L("\(c.price_hourly.usd) per hour, billing starts right away", "\(c.price_hourly.usd) в час, списания начнутся сразу")).font(.callout).foregroundStyle(.secondary)
                     }
                 }
                 HStack(spacing: 12) {
                     Spacer()
-                    Button("Отмена", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).sideButton()
-                    Button(chosen.map { "Создать за \($0.price_monthly.usd)/мес" } ?? "Создать", action: create)
+                    Button(L("Cancel", "Отмена"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).sideButton()
+                    Button(chosen.map { L("Create for \($0.price_monthly.usd)/mo", "Создать за \($0.price_monthly.usd)/мес") } ?? L("Create", "Создать"), action: create)
                         .mainButton()
                         .keyboardShortcut(.defaultAction)
                         .disabled(chosen == nil || !nameOK || !domainOK)
@@ -113,12 +113,12 @@ struct NewMachineView: View {
     private func pick() {
         if !model.regions.isEmpty, !model.regions.contains(where: { $0.slug == region }) { region = model.regions[0].slug }
         guard chosen == nil else { return }
-        size = (picks.first { $0.1 == "Для работы" }?.0 ?? sizes.last)?.slug ?? ""
+        size = (picks.first { $0.1 == L("For work", "Для работы") }?.0 ?? sizes.last)?.slug ?? ""
     }
 
     static func title(_ s: Size) -> String {
         let kind = s.description.map { " · \($0)" } ?? ""
-        return "\(s.vcpus) vCPU, \(s.memory / 1024) ГБ, \(s.disk) ГБ — \(s.price_monthly.usd)\(kind)"
+        return L("\(s.vcpus) vCPU, \(s.memory / 1024) GB, \(s.disk) GB — \(s.price_monthly.usd)\(kind)", "\(s.vcpus) vCPU, \(s.memory / 1024) ГБ, \(s.disk) ГБ — \(s.price_monthly.usd)\(kind)")
     }
 
     private func create() {

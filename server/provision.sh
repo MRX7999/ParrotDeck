@@ -246,18 +246,18 @@ ENV
 }
 
 install_all() {
-  step base     "Подготовка Debian 13"               do_base
-  step repo     "Подключение репозиториев Parrot"    do_repo
-  step core     "Превращение Debian в Parrot OS"     do_core
-  step kernel   "Установка полного ядра Parrot"      do_kernel
-  step desktop  "Установка рабочего стола Hyprland"  do_desktop
-  step rdp      "Установка RDP-сервера"              do_rdp
-  step tor      "Запасной канал через Tor"           do_tor
-  step guest    "Гостевые дополнения"                do_guest
+  step base     "Preparing Debian 13"               do_base
+  step repo     "Adding Parrot repositories"    do_repo
+  step core     "Converting Debian to Parrot OS"     do_core
+  step kernel   "Installing the full Parrot kernel"      do_kernel
+  step desktop  "Installing the Hyprland desktop"  do_desktop
+  step rdp      "Installing the RDP server"              do_rdp
+  step tor      "Setting up the Tor backup channel"           do_tor
+  step guest    "Installing guest additions"                do_guest
   rm -f "$STATE/done/user" # cheap and idempotent: brings new settings to machines installed earlier
-  step user     "Настройка пользователя"             do_user
+  step user     "Configuring the user"             do_user
   rm -f "$STATE/done/services" "$STATE/ready"
-  step services "Шлюз passkey, сеанс и firewall"     do_services
+  step services "Passkey gateway, session and firewall"     do_services
   apt-get clean || true
   if [ -e "$STATE/done/reboot" ]; then # Re-run on an installed machine: no reboot needed.
     systemd-tmpfiles --create /etc/tmpfiles.d/parrotdeck.conf
@@ -268,7 +268,7 @@ install_all() {
     return 0
   fi
   CURRENT=reboot
-  status running reboot "Перезагрузка в Parrot OS"
+  status running reboot "Rebooting into Parrot OS"
   # A background job would be killed together with this unit, so systemd itself owns the reboot.
   systemd-run --quiet --collect --on-active=3 --unit=parrotdeck-reboot systemctl reboot
 }
@@ -276,14 +276,14 @@ install_all() {
 finish() {
   [ -e "$STATE/ready" ] && exit 0
   CURRENT=verify
-  status running verify "Проверка рабочего стола"
+  status running verify "Checking the desktop"
   local i ok=0 why=
   case "$(uname -r)" in *cloud*) echo "still on the cloud kernel: $(uname -r)"; false ;; esac
   touch "$STATE/done/reboot"
   for i in $(seq 1 150); do
-    if [ ! -S /run/parrotdeck/vnc/vnc.sock ]; then why='рабочий стол Hyprland не запустился'
+    if [ ! -S /run/parrotdeck/vnc/vnc.sock ]; then why='the Hyprland desktop did not start'
     else
-      why=$(curl -sS --max-time 3 --unix-socket /run/parrotdeck/gw/gw.sock http://gw/healthz 2>&1) || why="шлюз не отвечает: $why"
+      why=$(curl -sS --max-time 3 --unix-socket /run/parrotdeck/gw/gw.sock http://gw/healthz 2>&1) || why="the gateway does not answer: $why"
       if [ "$why" = ok ]; then ok=1; break; fi
     fi
     sleep 2
@@ -297,7 +297,7 @@ finish() {
   # The full kernel has booted, so the DRM-less cloud one can go.
   apt-get -y purge 'linux-image-*cloud*' || true
   touch "$STATE/ready"
-  status ready ready "Parrot OS готов"
+  status ready ready "Parrot OS is ready"
   if [ "$DECK_EDITION" = security ]; then systemctl start --no-block parrotdeck-tools.service; fi
 }
 

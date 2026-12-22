@@ -14,7 +14,7 @@ final class SFTPServer {
     private static let noFollowAny: Int32 = 0x2000_0000
 
     init(folder: URL, readOnly: Bool) throws {
-        guard let r = realpath(folder.path, nil) else { throw DeckError("Папка «\(folder.lastPathComponent)» недоступна") }
+        guard let r = realpath(folder.path, nil) else { throw DeckError(L("The folder “\(folder.lastPathComponent)” is not available", "Папка «\(folder.lastPathComponent)» недоступна")) }
         root = String(cString: r); free(r)
         self.readOnly = readOnly
     }
@@ -28,7 +28,7 @@ final class SFTPServer {
             inBuf.writeImmutableBuffer(b)
             var out = ByteBuffer()
             while let n = inBuf.getInteger(at: inBuf.readerIndex, as: UInt32.self) {
-                guard n >= 1, n <= 1 << 20 else { throw DeckError("SFTP: неверный пакет") }
+                guard n >= 1, n <= 1 << 20 else { throw DeckError(L("SFTP: malformed packet", "SFTP: неверный пакет")) }
                 guard inBuf.readableBytes >= Int(n) + 4 else { break }
                 inBuf.moveReaderIndex(forwardBy: 4)
                 var p = inBuf.readSlice(length: Int(n))!

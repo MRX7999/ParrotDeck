@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -32,73 +32,74 @@
 <main id="gate" hidden>
   <section class="card">
     <img src="/icon.svg" alt="" width="56" height="56">
-    <h1 id="gate-title">Рабочий стол Parrot</h1>
+    <h1 id="gate-title">Parrot desktop</h1>
     <p id="gate-text"></p>
-    <label id="gate-name" hidden>Название ключа<input id="key-name" maxlength="40" autocomplete="off"></label>
+    <label id="gate-name" hidden>Key name<input id="key-name" maxlength="40" autocomplete="off"></label>
     <button id="gate-go" class="primary" hidden></button>
     <p id="gate-error" class="error" role="alert" hidden></p>
     <p class="host" id="gate-host"></p>
+    <button class="lang" hidden></button>
   </section>
 </main>
 
 <div id="desk" hidden>
   <header id="bar">
     <div class="group">
-      <button data-act="super" id="b-super" class="word" title="Удержать Super для следующей клавиши" aria-pressed="false">Super</button>
-      <button data-act="apps" title="Приложения, Super+D" aria-label="Приложения"><svg><use href="#i-apps"/></svg><span>Приложения</span></button>
-      <button data-act="term" title="Терминал, Super+T" aria-label="Терминал"><svg><use href="#i-term"/></svg><span>Терминал</span></button>
-      <button data-act="files" title="Файлы, Super+E" aria-label="Файлы"><svg><use href="#i-files"/></svg><span>Файлы</span></button>
-      <button data-act="close" title="Закрыть окно, Super+Q" aria-label="Закрыть окно"><svg><use href="#i-close"/></svg><span>Закрыть окно</span></button>
+      <button data-act="super" id="b-super" class="word" title="Hold Super for the next key" aria-pressed="false">Super</button>
+      <button data-act="apps" title="Apps, Super+D" aria-label="Apps"><svg><use href="#i-apps"/></svg><span>Apps</span></button>
+      <button data-act="term" title="Terminal, Super+T" aria-label="Terminal"><svg><use href="#i-term"/></svg><span>Terminal</span></button>
+      <button data-act="files" title="Files, Super+E" aria-label="Files"><svg><use href="#i-files"/></svg><span>Files</span></button>
+      <button data-act="close" title="Close window, Super+Q" aria-label="Close window"><svg><use href="#i-close"/></svg><span>Close window</span></button>
     </div>
     <div class="group touch">
       <button data-act="esc" class="word">Esc</button>
-      <button data-act="kbd" id="b-kbd" title="Клавиатура" aria-label="Клавиатура"><svg><use href="#i-kbd"/></svg><span>Клавиатура</span></button>
+      <button data-act="kbd" id="b-kbd" title="Keyboard" aria-label="Keyboard"><svg><use href="#i-kbd"/></svg><span>Keyboard</span></button>
     </div>
     <span class="grow"></span>
     <div class="group">
-      <button data-act="clip" title="Буфер" aria-label="Буфер"><svg><use href="#i-clip"/></svg><span>Буфер</span></button>
-      <button data-act="sound" id="b-sound" aria-pressed="false" hidden title="Звук из Parrot на этом устройстве" aria-label="Звук"><svg><use href="#i-sound"/></svg><span>Звук</span></button>
+      <button data-act="clip" title="Clipboard" aria-label="Clipboard"><svg><use href="#i-clip"/></svg><span>Clipboard</span></button>
+      <button data-act="sound" id="b-sound" aria-pressed="false" hidden title="Sound from Parrot on this device" aria-label="Sound"><svg><use href="#i-sound"/></svg><span>Sound</span></button>
       <button data-act="rdp" id="b-rdp" hidden title="RDP" aria-label="RDP"><svg><use href="#i-rdp"/></svg><span>RDP</span></button>
-      <button data-act="menu" title="Доступ" aria-label="Доступ"><svg><use href="#i-key"/></svg><span>Доступ</span></button>
+      <button data-act="menu" title="Access" aria-label="Access"><svg><use href="#i-key"/></svg><span>Access</span></button>
     </div>
     <div class="group tight">
-      <button data-act="full" id="b-full" title="Во весь экран" aria-label="Во весь экран"><svg><use href="#i-full"/></svg><span>Во весь экран</span></button>
-      <button data-act="hide" title="Скрыть панель" aria-label="Скрыть панель"><svg><use href="#i-up"/></svg><span>Скрыть панель</span></button>
+      <button data-act="full" id="b-full" title="Full screen" aria-label="Full screen"><svg><use href="#i-full"/></svg><span>Full screen</span></button>
+      <button data-act="hide" title="Hide toolbar" aria-label="Hide toolbar"><svg><use href="#i-up"/></svg><span>Hide toolbar</span></button>
     </div>
   </header>
-  <button id="handle" data-act="show" hidden aria-label="Показать панель"></button>
+  <button id="handle" data-act="show" hidden aria-label="Show toolbar"></button>
   <div id="screen"></div>
-  <div id="wait"><div class="panel"><div class="spin"></div><p id="wait-text">Подключаюсь к рабочему столу</p></div></div>
-  <div id="drop" hidden><p>Отпустите, и файлы окажутся в «Загрузках» Parrot</p></div>
+  <div id="wait"><div class="panel"><div class="spin"></div><p id="wait-text">Connecting to the desktop</p></div></div>
+  <div id="drop" hidden><p>Drop the files to put them into Parrot Downloads</p></div>
   <ul id="toasts" role="status"></ul>
-  <textarea id="osk" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Ввод с экранной клавиатуры"></textarea>
+  <textarea id="osk" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="On-screen keyboard input"></textarea>
 </div>
 
 <dialog id="d-clip">
-  <h2>Буфер обмена</h2>
-  <textarea id="clip-text" rows="7" placeholder="Текст для Parrot или скопированное там"></textarea>
-  <div class="row"><button id="clip-read" hidden>Взять из буфера устройства</button><button id="clip-copy">Скопировать на это устройство</button><button id="clip-send" class="primary">Отправить в Parrot</button></div>
-  <form method="dialog"><button class="x" aria-label="Закрыть">&#x2715;</button></form>
+  <h2>Shared clipboard</h2>
+  <textarea id="clip-text" rows="7" placeholder="Text for Parrot, or what was copied there"></textarea>
+  <div class="row"><button id="clip-read" hidden>Take from this device</button><button id="clip-copy">Copy to this device</button><button id="clip-send" class="primary">Send to Parrot</button></div>
+  <form method="dialog"><button class="x" aria-label="Close">&#x2715;</button></form>
 </dialog>
 
 <dialog id="d-rdp">
-  <h2>Подключение по RDP</h2>
-  <p>Порт откроется на 10 минут только для вашего текущего адреса. Пароль одноразовый: новый запрос отменяет старый. Уже начатый сеанс не прервётся.</p>
+  <h2>Connect over RDP</h2>
+  <p>The port opens for 10 minutes and only for your current address. The password works once: a new request cancels the old one. A session already in progress is not interrupted.</p>
   <div id="rdp-out" hidden>
-    <dl><dt>Компьютер</dt><dd id="rdp-host"></dd><dt>Пользователь</dt><dd id="rdp-user"></dd><dt>Пароль</dt><dd id="rdp-pass"></dd><dt>Открыто для</dt><dd id="rdp-ip"></dd></dl>
-    <div class="row"><button id="rdp-copy">Скопировать пароль</button><button id="rdp-file" class="primary">Файл .rdp</button></div>
+    <dl><dt>Computer</dt><dd id="rdp-host"></dd><dt>User</dt><dd id="rdp-user"></dd><dt>Password</dt><dd id="rdp-pass"></dd><dt>Open for</dt><dd id="rdp-ip"></dd></dl>
+    <div class="row"><button id="rdp-copy">Copy password</button><button id="rdp-file" class="primary">.rdp file</button></div>
   </div>
   <p id="rdp-error" class="error" role="alert" hidden></p>
-  <div class="row"><button id="rdp-stop" hidden>Закрыть порт</button><button id="rdp-open" class="primary" autofocus>Открыть RDP</button></div>
-  <form method="dialog"><button class="x" aria-label="Закрыть">&#x2715;</button></form>
+  <div class="row"><button id="rdp-stop" hidden>Close port</button><button id="rdp-open" class="primary" autofocus>Open RDP</button></div>
+  <form method="dialog"><button class="x" aria-label="Close">&#x2715;</button></form>
 </dialog>
 
 <dialog id="d-menu">
-  <h2>Доступ</h2>
+  <h2>Access</h2>
   <ul id="keys"></ul>
   <p id="keys-error" class="error" role="alert" hidden></p>
-  <div class="row"><button id="key-add">Добавить ключ</button><button id="desk-restart">Перезапустить сеанс</button><button id="logout">Выйти</button></div>
-  <form method="dialog"><button class="x" autofocus aria-label="Закрыть">&#x2715;</button></form>
+  <div class="row"><button class="lang" hidden></button><button id="key-add">Add key</button><button id="desk-restart">Restart session</button><button id="logout">Sign out</button></div>
+  <form method="dialog"><button class="x" autofocus aria-label="Close">&#x2715;</button></form>
 </dialog>
 </body>
 </html>

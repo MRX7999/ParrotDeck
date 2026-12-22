@@ -15,8 +15,9 @@ let package = Package(
         .binaryTarget(name: "tor-nolzma", path: "Vendor/tor-nolzma.xcframework"),
         .binaryTarget(name: "IPtProxy", path: "Vendor/IPtProxy.xcframework"),
         .target(name: "CTor", dependencies: ["tor-nolzma"], linkerSettings: [.linkedLibrary("z")]),
-        .target(name: "DeckTor", dependencies: ["CTor", "IPtProxy"], linkerSettings: [.linkedLibrary("resolv"), .linkedFramework("Security"), .linkedFramework("SystemConfiguration"), .linkedFramework("UniformTypeIdentifiers")]),
-        .target(name: "DeckCore", dependencies: ["DeckTor", .product(name: "NIOSSH", package: "swift-nio-ssh"), .product(name: "NIOPosix", package: "swift-nio"), .product(name: "NIOCore", package: "swift-nio")]),
+        .target(name: "DeckText"),
+        .target(name: "DeckTor", dependencies: ["DeckText", "CTor", "IPtProxy"], linkerSettings: [.linkedLibrary("resolv"), .linkedFramework("Security"), .linkedFramework("SystemConfiguration"), .linkedFramework("UniformTypeIdentifiers")]),
+        .target(name: "DeckCore", dependencies: ["DeckText", "DeckTor", .product(name: "NIOSSH", package: "swift-nio-ssh"), .product(name: "NIOPosix", package: "swift-nio"), .product(name: "NIOCore", package: "swift-nio")]),
         .executableTarget(name: "ParrotDeck", dependencies: ["DeckCore"]),
         // Command-line driver for the local lab; not part of the app bundle.
         .executableTarget(name: "DeckLab", dependencies: ["DeckCore", "DeckTor"]),

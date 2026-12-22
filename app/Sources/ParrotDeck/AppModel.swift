@@ -46,7 +46,7 @@ final class AppModel: ObservableObject {
                 // Never create a billed server just because the app was reopened.
                 var f = m
                 f.phase = .failed
-                f.message = "Создание прервалось. Нажмите «Повторить», чтобы продолжить."
+                f.message = L("Setup was interrupted. Press Continue setup to go on.", "Создание прервалось. Нажмите «Продолжить установку».")
                 store(f)
             } else {
                 deploy(m)
@@ -57,7 +57,7 @@ final class AppModel: ObservableObject {
     func machine(_ id: UUID) -> Machine? { machines.first { $0.id == id } }
     func isBusy(_ id: UUID) -> Bool { tasks[id] != nil }
     func api() throws -> DigitalOcean {
-        guard let t = Keychain.token() else { throw DeckError("Нет токена DigitalOcean. Добавьте его в настройках.") }
+        guard let t = Keychain.token() else { throw DeckError(L("There is no DigitalOcean token. Add it in Settings.", "Нет токена DigitalOcean. Добавьте его в настройках.")) }
         return DigitalOcean(token: t)
     }
 
@@ -70,7 +70,7 @@ final class AppModel: ObservableObject {
         if (old.shares, old.phase) != (m.shares, m.phase) { syncShares(m) }
     }
     private func save() {
-        do { try MachineStore.save(machines) } catch { alert = "Не удалось сохранить список серверов: \(error.localizedDescription)" }
+        do { try MachineStore.save(machines) } catch { alert = L("Could not save the server list: \(error.localizedDescription)", "Не удалось сохранить список серверов: \(error.localizedDescription)") }
     }
 
     // MARK: DigitalOcean account
@@ -131,7 +131,7 @@ final class AppModel: ObservableObject {
     // MARK: a finished machine
 
     func admin(_ m: Machine) throws -> MachineAdmin {
-        guard let a = MachineAdmin(m) else { throw DeckError("У сервера нет адреса или ключа") }
+        guard let a = MachineAdmin(m) else { throw DeckError(L("The server has no address or key", "У сервера нет адреса или ключа")) }
         return a
     }
 
@@ -183,6 +183,8 @@ final class AppModel: ObservableObject {
             await Router.shared.setMachines(machines)
             Paths.forget(m)
             Preview.forget(m.id)
+            // WebKit crashes here if nothing has started it yet, as when a server is deleted before its desktop was ever opened.
+            _ = WKWebsiteDataStore.default()
             try? await WKWebsiteDataStore.remove(forIdentifier: m.id)
         }
     }
@@ -220,7 +222,7 @@ final class AppModel: ObservableObject {
             var n = machine(m.id) ?? m
             n.shares = (n.shares ?? []) + [Share(name: Shares.name(u.lastPathComponent, in: n), bookmark: try u.bookmarkData())]
             store(n)
-        } catch { alert = "Папку не удалось добавить: \(error.localizedDescription)" }
+        } catch { alert = L("The folder could not be added: \(error.localizedDescription)", "Папку не удалось добавить: \(error.localizedDescription)") }
     }
 
     func update(_ s: Share, of m: Machine, remove: Bool = false) {
@@ -253,7 +255,7 @@ final class AppModel: ObservableObject {
             let m = try Pairing.accept(link)
             if let old = machines.first(where: { $0.ip == m.ip && $0.host == m.host }) {
                 Paths.forget(m)
-                throw DeckError("Этот сервер уже есть в списке: \(old.name)")
+                throw DeckError(L("This server is already in the list: \(old.name)", "Этот сервер уже есть в списке: \(old.name)"))
             }
             machines.append(m)
             save()
@@ -268,7 +270,7 @@ final class AppModel: ObservableObject {
         guard what != "empty" else { hasToken = false; machines = []; return }
         var a = Machine(name: "parrot-demo", region: "fra1", size: "s-4vcpu-8gb", priceMonthly: 48, priceHourly: 0.071, edition: .hyprland, customDomain: nil, timezone: "Europe/Moscow")
         a.ip = "203.0.113.7"; a.host = "203-0-113-7.sslip.io"; a.phase = .ready; a.onion = "demo"; a.hostKey = "x"
-        a.shares = [Share(name: Platform.isMac ? "Проекты" : "Документы", bookmark: Data())]
+        a.shares = [Share(name: Platform.isMac ? L("Projects", "Проекты") : L("Documents", "Документы"), bookmark: Data())]
         var b = a
         b.id = UUID(); b.name = "parrot-new"; b.phase = .installing; b.step = "desktop"; b.shares = nil
         machines = what == "progress" ? [b, a] : [a, b]

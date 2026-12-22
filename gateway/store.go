@@ -132,7 +132,7 @@ func (s *store) remove(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.Passkeys) < 2 {
-		return errors.New("нельзя удалить последний ключ")
+		return errors.New("the last key cannot be removed")
 	}
 	for i := range s.Passkeys {
 		if keyID(s.Passkeys[i].Cred.ID) == id {
@@ -140,7 +140,7 @@ func (s *store) remove(id string) error {
 			return s.save()
 		}
 	}
-	return errors.New("ключ не найден")
+	return errors.New("key not found")
 }
 
 func keyID(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }

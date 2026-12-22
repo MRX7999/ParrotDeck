@@ -100,7 +100,7 @@ func (c config) removeDevice(id string) error {
 func (s *server) deviceBegin(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 	if _, err := s.c.device(r.PostForm.Get("device")); err != nil {
-		fail(w, 404, errors.New("устройство не зарегистрировано"))
+		fail(w, 404, errors.New("the device is not registered"))
 		return
 	}
 	t := randToken(32)
@@ -144,7 +144,7 @@ func (s *server) deviceFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		log.Printf("device login from %s failed: %v", clientIP(r), err)
-		http.Error(w, "Вход не выполнен. Попробуйте ещё раз.", http.StatusForbidden)
+		http.Error(w, "Sign-in failed. Try again.", http.StatusForbidden)
 		return
 	}
 	log.Printf("device login: %s", d.Name)

@@ -5,14 +5,18 @@ import SwiftUI
 struct ParrotDeckApp: App {
     @StateObject private var model = AppModel()
     @Environment(\.scenePhase) private var phase
+    @AppStorage(Language.key) private var language = Language.en
     #if os(macOS)
     @NSApplicationDelegateAdaptor(Quit.self) private var quit
     #endif
+
+    init() { Language.current.applyToSystem() }
 
     var body: some Scene {
         #if os(macOS)
         Window("ParrotDeck", id: "main") {
             MainView()
+                .id(language)
                 .environmentObject(model)
                 .frame(minWidth: 860, minHeight: 600)
                 .tint(.deck)
@@ -29,15 +33,16 @@ struct ParrotDeckApp: App {
                     .tint(.deck)
                     .labActive()
             } else {
-                ContentUnavailableView("Сервер удалён", systemImage: "display")
+                ContentUnavailableView(L("The server was deleted", "Сервер удалён"), systemImage: "display")
             }
         }
         .defaultSize(width: 1440, height: 900)
 
-        Settings { SettingsView().environmentObject(model).frame(width: 560, height: 480).tint(.deck).labActive() }
+        Settings { SettingsView().id(language).environmentObject(model).frame(width: 560, height: 480).tint(.deck).labActive() }
         #else
         WindowGroup {
             MainView()
+                .id(language)
                 .environmentObject(model)
                 .tint(.deck)
                 .onChange(of: phase) { old, new in
