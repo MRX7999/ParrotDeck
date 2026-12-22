@@ -151,7 +151,7 @@ public struct Deployer: Sendable {
 
     private func follow(_ ssh: SSH, _ m: inout Machine) async throws {
         var offset = 0
-        var silentSince: Date?
+        var silentSince: Date?, idle = 0
         while true {
             try Task.checkCancellation()
             // One round trip: status line, log size, then the new part of the log.
@@ -174,7 +174,12 @@ public struct Deployer: Sendable {
                 offset += min(size - offset, 60000)
                 await log(chunk)
             }
-            if let s = try? JSONDecoder().decode(Remote.self, from: Data(parts[0].utf8)) {
+            let status = try? JSONDecoder().decode(Remote.self, from: Data(parts[0].utf8))
+            // The installer reports success or failure itself. If it is not running and has said neither, it was cut short.
+            let running = info.count > 1 && info[1].hasPrefix("activ")
+            idle = running || ["ready", "failed"].contains(status?.state) ? 0 : idle + 1
+            if idle >= (status?.step == "reboot" ? 100 : 15) { throw DeckError("Установщик на сервере остановился, не сообщив причину. Конец журнала — ниже, «Повторить» запустит его снова.") }
+            if let s = status {
                 switch s.state {
                 case "ready":
                     m.host = try await ssh.check("cat /var/lib/parrotdeck/gateway/host")

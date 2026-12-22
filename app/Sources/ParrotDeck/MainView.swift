@@ -20,8 +20,8 @@ struct MainView: View {
                     HStack(spacing: 11) {
                         StatusDot(machine: m, power: model.power[m.id])
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(m.name).fontWeight(.medium).lineLimit(1)
-                            Text(m.summary(power: model.power[m.id])).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text(m.name).fontWeight(.medium).foregroundStyle(Color.primary).lineLimit(1)
+                            Text(m.summary(power: model.power[m.id])).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
                         }
                     }
                     .padding(.vertical, 5)
@@ -63,6 +63,11 @@ struct MainView: View {
             Lab.watch(model) { openWindow(id: "desktop", value: $0) }
             #endif
             #if DEBUG
+            #if os(iOS)
+            if ProcessInfo.processInfo.environment["PARROTDECK_WIDE"] != nil {
+                for case let w as UIWindowScene in UIApplication.shared.connectedScenes { w.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) }
+            }
+            #endif
             switch ProcessInfo.processInfo.environment["PARROTDECK_SHOW"] {
             case "new": creating = true
             case "settings": showSettings()
@@ -151,7 +156,7 @@ struct CodeView: View {
             Text("Код с другого устройства").font(.title2.weight(.semibold))
             Text("На нём откройте сервер, нажмите «Подключить iPad» и скопируйте код. На iPad можно просто навести камеру на QR.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            SecureField("parrotdeck://pair?…", text: $text).textFieldStyle(.roundedBorder).plainInput()
+            SecureField("parrotdeck://pair?…", text: $text).inputCapsule()
             if !text.isEmpty, link == nil { Text("Это не код ParrotDeck").foregroundStyle(.red) }
             HStack {
                 Spacer()

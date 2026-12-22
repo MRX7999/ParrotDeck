@@ -21,3 +21,6 @@ snap new ready new dark
 snap settings ready settings light
 snap pair ready pair dark
 snap desktop ready desktop dark
+export SIMCTL_CHILD_PARROTDECK_WIDE=1
+snap wide-ready ready '' dark
+snap wide-new ready new light

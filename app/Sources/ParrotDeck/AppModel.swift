@@ -276,6 +276,12 @@ final class AppModel: ObservableObject {
         tor = .ready
         power[a.id] = "active"; tools[a.id] = "ready"; routes[a.id] = .tor(9050)
         if let s = a.shares?.first { shareStates[s.id] = .mounted }
+        let plan = { (slug: String, cpu: Int, gb: Int, disk: Int, usd: Double) in
+            #"{"slug":"\#(slug)","memory":\#(gb * 1024),"vcpus":\#(cpu),"disk":\#(disk),"transfer":4,"price_monthly":\#(usd),"price_hourly":\#(usd / 672),"regions":["fra1"],"available":true,"description":"Basic"}"#
+        }
+        let plans = [plan("a", 2, 4, 80, 24), plan("b", 4, 8, 160, 48), plan("c", 8, 16, 320, 96)].joined(separator: ",")
+        sizes = (try? JSONDecoder().decode([Size].self, from: Data("[\(plans)]".utf8))) ?? []
+        regions = (try? JSONDecoder().decode([Region].self, from: Data(#"[{"slug":"fra1","name":"Frankfurt 1","available":true}]"#.utf8))) ?? []
         logs[b.id] = "Setting up hyprland (0.55.0) ...\nSetting up waybar ...\n"
     }
     #endif

@@ -50,11 +50,11 @@ struct NewMachineView: View {
                     }
                     group("Состав", "Инструменты ставятся в фоне, когда рабочий стол уже доступен. Их можно добавить и позже.") {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
-                            Choice(on: edition == .hyprland, tap: { edition = .hyprland }) {
+                            Choice(on: edition == .hyprland, tall: true, tap: { edition = .hyprland }) {
                                 Text("Hyprland").font(.headline)
                                 Text("Чистый рабочий стол Parrot").font(.callout).foregroundStyle(.secondary)
                             }
-                            Choice(on: edition == .security, tap: { edition = .security }) {
+                            Choice(on: edition == .security, tall: true, tap: { edition = .security }) {
                                 Text("Hyprland Security").font(.headline)
                                 Text("И все инструменты безопасности").font(.callout).foregroundStyle(.secondary)
                             }
@@ -69,22 +69,27 @@ struct NewMachineView: View {
                 }
                 .padding(28)
             }
-            HStack(spacing: 12) {
-                if let e = model.catalogError {
-                    Text(e).foregroundStyle(.red).lineLimit(2)
-                    Button("Повторить") { Task { await model.loadCatalog(); pick() } }.sideButton()
-                } else if model.sizes.isEmpty {
-                    Spin()
-                    Text("Загружаю цены DigitalOcean").foregroundStyle(.secondary)
-                } else if let c = chosen {
-                    Text("\(c.price_hourly.usd) в час, списания начнутся сразу").font(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    if let e = model.catalogError {
+                        Text(e).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Button("Повторить") { Task { await model.loadCatalog(); pick() } }.sideButton()
+                    } else if model.sizes.isEmpty {
+                        Spin()
+                        Text("Загружаю цены DigitalOcean").foregroundStyle(.secondary)
+                    } else if let c = chosen {
+                        Text("\(c.price_hourly.usd) в час, списания начнутся сразу").font(.callout).foregroundStyle(.secondary)
+                    }
                 }
-                Spacer()
-                Button("Отмена", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).sideButton()
-                Button(chosen.map { "Создать за \($0.price_monthly.usd)/мес" } ?? "Создать", action: create)
-                    .mainButton()
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(chosen == nil || !nameOK || !domainOK)
+                HStack(spacing: 12) {
+                    Spacer()
+                    Button("Отмена", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).sideButton()
+                    Button(chosen.map { "Создать за \($0.price_monthly.usd)/мес" } ?? "Создать", action: create)
+                        .mainButton()
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(chosen == nil || !nameOK || !domainOK)
+                }
             }
             .controlSize(.large)
             .padding(.horizontal, 28).padding(.vertical, 18)
@@ -102,7 +107,7 @@ struct NewMachineView: View {
         }
     }
     private func field(_ prompt: String, _ t: Binding<String>) -> some View {
-        TextField(prompt, text: t).textFieldStyle(.plain).padding(.horizontal, 16).padding(.vertical, 11).background(Color.primary.opacity(0.06), in: .capsule).plainInput()
+        TextField(prompt, text: t).inputCapsule()
     }
 
     private func pick() {
@@ -125,13 +130,15 @@ struct NewMachineView: View {
 }
 
 private struct Choice<C: View>: View {
-    let on: Bool, tap: () -> Void
+    let on: Bool
+    var tall = false
+    let tap: () -> Void
     @ViewBuilder var content: C
     var body: some View {
         Button(action: tap) {
             VStack(alignment: .leading, spacing: 4) { content }
                 .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: tall ? 82 : 0, alignment: .leading)
                 .background(on ? Color.deck.opacity(0.16) : Color.primary.opacity(0.045), in: .rect(cornerRadius: 20, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Color.deck : .clear, lineWidth: 2) }
                 .contentShape(.rect(cornerRadius: 20))

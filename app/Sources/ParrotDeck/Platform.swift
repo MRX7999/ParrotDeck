@@ -78,7 +78,10 @@ extension View {
         #if os(macOS)
         frame(width: w, height: h)
         #else
-        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        if #available(iOS 18, *) {
+            // A tall sheet for the ones that scroll, a snug one for the rest.
+            if h == nil { frame(width: w).presentationSizing(.fitted) } else { frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).presentationSizing(.page) }
+        } else { frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) }
         #endif
     }
     @ViewBuilder func choiceStyle() -> some View {
@@ -88,6 +91,7 @@ extension View {
         pickerStyle(.inline).labelsHidden()
         #endif
     }
+    func inputCapsule() -> some View { textFieldStyle(.plain).padding(.horizontal, 16).padding(.vertical, 11).background(Color.primary.opacity(0.06), in: .capsule).plainInput() }
     func plainInput() -> some View {
         #if os(macOS)
         self
