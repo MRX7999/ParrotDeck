@@ -1,0 +1,9 @@
+[Unit]
+Description=ParrotDeck: RDP, started only after a passkey login
+PartOf=cyberpunk-session.target
+After=cyberpunk-session.target deck-vnc.service
+
+[Service]
+ExecStart=/opt/parrotdeck/bin/hypr-rdp --bind 0.0.0.0:3389 --username deck --password-file /run/parrotdeck/rdp/password --cert /run/parrotdeck/rdp/cert.pem --key /run/parrotdeck/rdp/key.pem --output HEADLESS-DECK --h264-backend software --fps 30 --keyboard-layout-policy client
+Restart=on-failure
+RestartSec=2

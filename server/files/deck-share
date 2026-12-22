@@ -1,0 +1,13 @@
+#!/bin/bash
+# Mounts a folder of the connected Mac or iPad: the app serves SFTP on the other end of this SSH channel.
+# Run as root by the app. Usage: deck-share <folder name> [ro]
+set -Eeuo pipefail
+. /etc/parrotdeck/gateway.env
+N=$1; [[ -n "$N" && "$N" != .* && "$N" != */* && ${#N} -le 80 ]] || { echo "bad name" >&2; exit 2; }
+H=$(getent passwd "$DECK_USER" | cut -d: -f6) D="$H/Shared/$N" G=$(id -g "$DECK_USER")
+as() { runuser -u "$DECK_USER" -- "$@"; }
+off() { mountpoint -q "$D" && as fusermount3 -uz "$D"; as rmdir "$D" 2>/dev/null || true; }
+trap off EXIT
+off
+as mkdir -p "$D"
+as sshfs -f -o "passive,allow_other,uid=$DECK_UID,gid=$G,dcache_timeout=3,fsname=parrotdeck,subtype=device${2:+,$2}" ":/" "$D"

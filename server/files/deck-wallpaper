@@ -1,0 +1,11 @@
+#!/bin/bash
+# hyprpaper needs a GPU buffer and crashes on a droplet; swaybg draws the same picture in plain memory.
+set -Eeuo pipefail
+pick=
+for f in /etc/xdg/hypr/hyprpaper.conf "$HOME/.config/hypr/hyprpaper.conf"; do
+  [ -r "$f" ] || continue
+  p=$(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' "$f" | tail -n 1)
+  p=${p/#\~/$HOME}
+  [ -n "$p" ] && [ -r "$p" ] && pick=$p
+done
+exec /usr/bin/swaybg --output HEADLESS-DECK --mode fill --color 0b1220 ${pick:+--image "$pick"}

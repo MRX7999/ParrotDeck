@@ -1,0 +1,9 @@
+[Unit]
+Description=ParrotDeck: wallpaper without a GPU
+PartOf=cyberpunk-session.target
+After=cyberpunk-session.target deck-vnc.service
+
+[Service]
+ExecStart=/opt/parrotdeck/bin/deck-wallpaper
+Restart=on-failure
+RestartSec=5

@@ -1,0 +1,13 @@
+[Unit]
+Description=ParrotDeck: VNC over a local unix socket
+PartOf=cyberpunk-session.target
+After=cyberpunk-session.target
+StartLimitIntervalSec=0
+
+[Service]
+UMask=0007
+ExecStartPre=/opt/parrotdeck/bin/deck-output
+ExecStartPre=/bin/rm -f /run/parrotdeck/vnc/vnc.sock
+ExecStart=/usr/bin/wayvnc --unix-socket --output=HEADLESS-DECK --max-fps=30 --keyboard=deck /run/parrotdeck/vnc/vnc.sock
+Restart=always
+RestartSec=2

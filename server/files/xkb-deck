@@ -1,0 +1,45 @@
+// ParrotDeck: one group, four levels: Latin, Shift+Latin, Cyrillic, Shift+Cyrillic.
+// wayvnc supports a single group only, so Cyrillic lives on levels 3-4 and is picked by keysym.
+default partial alphanumeric_keys modifier_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+    name[Group1] = "ParrotDeck Latin+Cyrillic";
+    key.type[Group1] = "FOUR_LEVEL";
+
+    key <AD01> { [ q, Q, U0439, U0419 ] };
+    key <AD02> { [ w, W, U0446, U0426 ] };
+    key <AD03> { [ e, E, U0443, U0423 ] };
+    key <AD04> { [ r, R, U043A, U041A ] };
+    key <AD05> { [ t, T, U0435, U0415 ] };
+    key <AD06> { [ y, Y, U043D, U041D ] };
+    key <AD07> { [ u, U, U0433, U0413 ] };
+    key <AD08> { [ i, I, U0448, U0428 ] };
+    key <AD09> { [ o, O, U0449, U0429 ] };
+    key <AD10> { [ p, P, U0437, U0417 ] };
+    key <AD11> { [ bracketleft, braceleft, U0445, U0425 ] };
+    key <AD12> { [ bracketright, braceright, U044A, U042A ] };
+    key <AC01> { [ a, A, U0444, U0424 ] };
+    key <AC02> { [ s, S, U044B, U042B ] };
+    key <AC03> { [ d, D, U0432, U0412 ] };
+    key <AC04> { [ f, F, U0430, U0410 ] };
+    key <AC05> { [ g, G, U043F, U041F ] };
+    key <AC06> { [ h, H, U0440, U0420 ] };
+    key <AC07> { [ j, J, U043E, U041E ] };
+    key <AC08> { [ k, K, U043B, U041B ] };
+    key <AC09> { [ l, L, U0434, U0414 ] };
+    key <AC10> { [ semicolon, colon, U0436, U0416 ] };
+    key <AC11> { [ apostrophe, quotedbl, U044D, U042D ] };
+    key <AB01> { [ z, Z, U044F, U042F ] };
+    key <AB02> { [ x, X, U0447, U0427 ] };
+    key <AB03> { [ c, C, U0441, U0421 ] };
+    key <AB04> { [ v, V, U043C, U041C ] };
+    key <AB05> { [ b, B, U0438, U0418 ] };
+    key <AB06> { [ n, N, U0442, U0422 ] };
+    key <AB07> { [ m, M, U044C, U042C ] };
+    key <AB08> { [ comma, less, U0431, U0411 ] };
+    key <AB09> { [ period, greater, U044E, U042E ] };
+    key <TLDE> { [ grave, asciitilde, U0451, U0401 ] };
+    key <AE03> { [ 3, numbersign, U2116, U2116 ] };
+
+    include "level3(ralt_switch)"
+};

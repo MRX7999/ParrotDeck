@@ -1,0 +1,9 @@
+app/.build/
+app/Vendor/
+app/*.xcodeproj/
+build/
+dist/
+.DS_Store
+app/iPad/Info.plist
+screens/
+*.log

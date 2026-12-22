@@ -1,0 +1,12 @@
+#!/bin/bash
+# Creates the remote output that both VNC and RDP capture. Runs inside the Hyprland session.
+set -Eeuo pipefail
+for _ in $(seq 1 60); do hyprctl -j monitors >/dev/null 2>&1 && break; sleep 0.5; done
+have() { hyprctl -j monitors all | jq -e '.[] | select(.name=="HEADLESS-DECK")' >/dev/null; }
+have || hyprctl output create headless HEADLESS-DECK
+for _ in $(seq 1 20); do have && break; sleep 0.25; done
+have
+if [ ! -e "$XDG_RUNTIME_DIR/parrotdeck-headless" ]; then
+  touch "$XDG_RUNTIME_DIR/parrotdeck-headless"
+  hyprctl reload
+fi

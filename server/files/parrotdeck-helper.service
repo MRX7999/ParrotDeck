@@ -1,0 +1,13 @@
+[Unit]
+Description=ParrotDeck: privileged helper (opens RDP for one address)
+After=parrotdeck-firewall.service
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=/etc/parrotdeck/gateway.env
+ExecStart=/opt/parrotdeck/bin/parrotdeck-gw helper
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+table inet parrotdeck
+delete table inet parrotdeck
+table inet parrotdeck {
+	set rdp4 { type ipv4_addr; flags timeout; }
+	set rdp6 { type ipv6_addr; flags timeout; }
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		udp sport 67 udp dport 68 accept
+		tcp dport { 22, 80, 443 } accept
+		tcp dport 3389 ip saddr @rdp4 accept
+		tcp dport 3389 ip6 saddr @rdp6 accept
+	}
+	chain output {
+		type filter hook output priority filter; policy accept;
+		# Cloud metadata holds the first-boot config: keep it away from desktop programs.
+		ip daddr 169.254.169.254 meta skuid != 0 reject
+	}
+}

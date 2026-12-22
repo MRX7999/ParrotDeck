@@ -1,0 +1,11 @@
+[Unit]
+Description=ParrotDeck: guest additions (clipboard, files, sound, links)
+PartOf=cyberpunk-session.target
+After=cyberpunk-session.target
+StartLimitIntervalSec=0
+
+[Service]
+UMask=0022
+ExecStart=/opt/parrotdeck/bin/parrotdeck-gw guest
+Restart=always
+RestartSec=2

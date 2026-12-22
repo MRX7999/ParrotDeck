@@ -1,0 +1,25 @@
+#!/bin/bash
+# Fallback access through Tor: a v3 onion service that only knows invited devices. Run as root.
+# Usage: deck-onion add <name> <x25519 public key, base32> | remove <name> | address
+# Without a single invited device the service is stopped, because Tor would then let anyone in.
+set -Eeuo pipefail
+umask 077
+I=parrotdeck U=_tor-parrotdeck D=/var/lib/tor-instances/parrotdeck/onion
+name_ok() { [[ "$1" =~ ^[A-Za-z0-9-]{1,64}$ ]] || { echo "bad name" >&2; exit 2; }; }
+case "${1:-}" in
+  add)
+    name_ok "$2"; [[ "$3" =~ ^[A-Z2-7]{52}$ ]] || { echo "bad key" >&2; exit 2; }
+    install -d -m700 -o $U -g $U "$D" "$D/authorized_clients"
+    printf 'descriptor:x25519:%s\n' "$3" > "$D/authorized_clients/$2.auth"
+    chown $U:$U "$D/authorized_clients/$2.auth"
+    systemctl enable --quiet tor@$I
+    if systemctl is-active --quiet tor@$I; then systemctl reload tor@$I; else systemctl start tor@$I; fi
+    for _ in $(seq 60); do [ -s "$D/hostname" ] && break; sleep 0.5; done
+    cat "$D/hostname" ;;
+  remove)
+    name_ok "$2"; rm -f "$D/authorized_clients/$2.auth"
+    if compgen -G "$D/authorized_clients/*.auth" >/dev/null; then systemctl reload tor@$I
+    else systemctl disable --now --quiet tor@$I; fi ;;
+  address) if systemctl is-active --quiet tor@$I; then cat "$D/hostname"; fi ;;
+  *) echo "usage: deck-onion add <name> <key> | remove <name> | address" >&2; exit 2 ;;
+esac

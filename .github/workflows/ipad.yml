@@ -1,0 +1,21 @@
+name: iPad
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: gateway/go.mod, cache-dependency-path: gateway/go.sum }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/parrotdeck-deps, key: "deps-${{ hashFiles('scripts/deps.sh') }}" }
+      - run: brew install xcodegen
+      - name: IPA
+        run: set -o pipefail; xcodebuild -version; scripts/build-ipad.sh 2>&1 | tee ipa.log | grep -E 'error:|warning: .*ParrotDeck|BUILD|built' || { tail -60 ipa.log; exit 1; }
+      - name: Screens in the simulator
+        run: scripts/ipad-screens.sh 2>&1 | tee sim.log | grep -E 'error:|BUILD|built|screen' || { tail -60 sim.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ipad, path: "dist/*.ipa\nscreens/\n*.log", retention-days: 14 }

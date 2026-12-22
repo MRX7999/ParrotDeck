@@ -1,0 +1,7 @@
+#!/bin/bash
+# Lets one device sign in with its Secure Enclave key (used on the Tor route). Run as root.
+# Usage: deck-device add <id> <P-256 public key, base64url DER> <name...>
+set -Eeuo pipefail
+set -a; . /etc/parrotdeck/gateway.env; set +a
+cd /
+exec runuser -u parrotdeck -- /opt/parrotdeck/bin/parrotdeck-gw "device-$1" "${@:2}"

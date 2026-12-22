@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=On my Mac or iPad
+Name[ru]=На моё устройство (Mac, iPad)
+Exec=/usr/local/bin/deck-open %U
+Icon=computer
+NoDisplay=true
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;application/pdf;application/octet-stream;inode/directory;text/plain;image/png;image/jpeg;

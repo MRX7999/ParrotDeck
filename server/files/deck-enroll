@@ -1,0 +1,6 @@
+#!/bin/bash
+# Prints a one-time link for adding a passkey (valid for 15 minutes). Run as root.
+set -Eeuo pipefail
+set -a; . /etc/parrotdeck/gateway.env; set +a
+cd /
+exec runuser -u parrotdeck -- /opt/parrotdeck/bin/parrotdeck-gw enroll-token

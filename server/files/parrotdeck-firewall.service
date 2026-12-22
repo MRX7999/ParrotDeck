@@ -1,0 +1,17 @@
+[Unit]
+Description=ParrotDeck: firewall
+Before=network-pre.target
+Wants=network-pre.target
+DefaultDependencies=no
+After=local-fs.target
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/parrotdeck/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet parrotdeck
+
+[Install]
+WantedBy=multi-user.target

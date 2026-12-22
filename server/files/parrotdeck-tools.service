@@ -1,0 +1,7 @@
+[Unit]
+Description=ParrotDeck: full Parrot security toolset
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=/bin/bash -c 'exec /bin/bash /opt/parrotdeck/provision/provision.sh tools >>/var/log/parrotdeck-tools.log 2>&1'

@@ -1,0 +1,11 @@
+[Unit]
+Description=ParrotDeck: first-boot verification
+After=parrotdeck-session.service parrotdeck-gateway.service
+ConditionPathExists=!/var/lib/parrotdeck/ready
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'exec /bin/bash /opt/parrotdeck/provision/provision.sh finish >>/var/log/parrotdeck-install.log 2>&1'
+
+[Install]
+WantedBy=multi-user.target
