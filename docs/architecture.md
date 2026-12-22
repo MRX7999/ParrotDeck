@@ -77,7 +77,7 @@ docs/       This documentation, Russian version in docs/ru
 | Mac app | `scripts/build-app.sh [--install]` | Go, Command Line Tools |
 | iPad app (unsigned IPA) | `scripts/build-ipad.sh` | Full Xcode, Go, XcodeGen |
 | iPad app in CI | `gh workflow run iPad` | A free GitHub macOS runner |
-| Release | `git tag v1.0.0 && git push origin v1.0.0` | Nothing locally: GitHub builds both apps and publishes them with checksums |
+| Release | Push a tag, then `gh workflow run Release --ref v1.0.1` | Nothing locally: GitHub builds both apps and publishes them with checksums |
 | Gateway tests | `cd gateway && go test ./...` | Go |
 
 ## Third-party software

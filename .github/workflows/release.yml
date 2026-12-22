@@ -1,7 +1,7 @@
-# A tag such as v1.0.0 builds both apps on clean GitHub machines and publishes them with checksums.
+# Builds both apps on clean GitHub machines and publishes them with checksums: gh workflow run Release --ref v1.0.1
+# Manual on purpose: a release can also be built on a Mac and published with gh release create.
 name: Release
-on:
-  push: { tags: ["v*"] }
+on: workflow_dispatch
 permissions: { contents: read }
 jobs:
   build:

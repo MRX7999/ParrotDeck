@@ -77,7 +77,7 @@ docs/       документация, русская версия в docs/ru
 | Приложение для Mac | `scripts/build-app.sh [--install]` | Go, Command Line Tools |
 | Приложение для iPad (IPA без подписи) | `scripts/build-ipad.sh` | Полный Xcode, Go, XcodeGen |
 | То же на GitHub | `gh workflow run iPad` | Свободная машина macOS на GitHub |
-| Выпуск | `git tag v1.0.0 && git push origin v1.0.0` | Локально ничего: GitHub соберёт оба приложения и опубликует их с контрольными суммами |
+| Выпуск | Отправить тег, затем `gh workflow run Release --ref v1.0.1` | Локально ничего: GitHub соберёт оба приложения и опубликует их с контрольными суммами |
 | Тесты шлюза | `cd gateway && go test ./...` | Go |
 
 ## Сторонние части
