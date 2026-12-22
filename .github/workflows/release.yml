@@ -1,0 +1,53 @@
+# A tag such as v1.0.0 builds both apps on clean GitHub machines and publishes them with checksums.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy: { matrix: { target: [mac, ipad] } }
+    env: { TARGET: "${{ matrix.target }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: gateway/go.mod, cache-dependency-path: gateway/go.sum }
+      - name: The tag matches the version in the sources
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          grep -qx "VERSION=$v" scripts/build-app.sh && grep -q "CFBundleShortVersionString: \"$v\"" app/project.yml
+          echo "V=$v" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          set -o pipefail; mkdir -p out
+          if [ "$TARGET" = mac ]; then
+            scripts/build-app.sh
+            [ "$(lipo -archs dist/ParrotDeck.app/Contents/MacOS/ParrotDeck)" = arm64 ]
+            ditto -c -k --keepParent dist/ParrotDeck.app "out/ParrotDeck-$V-macOS-arm64.zip"
+          else
+            brew install xcodegen
+            scripts/build-ipad.sh > ipa.log 2>&1 || { grep -E 'error:' ipa.log; tail -60 ipa.log; exit 1; }
+            cp dist/ParrotDeck-iPad.ipa "out/ParrotDeck-$V-iPadOS-unsigned.ipa"
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.target }}", path: out/, if-no-files-found: error, retention-days: 7 }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          cp THIRD-PARTY-NOTICES.txt licenses/GPL-3.0.txt out/
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          awk -v h="## $v" 'index($0,h)==1{p=1;next} /^## /{p=0} p' CHANGELOG.md > notes.md
+          [ -s notes.md ]
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "ParrotDeck $v" --notes-file notes.md

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="362" viewBox="0 0 1000 362" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Память рабочего стола в простое</title>
+<rect x="0" y="0" width="1000" height="362" rx="18" fill="#0f1014" />
+<text x="28" y="42" font-size="22" fill="#f2f4f8" font-weight="700" text-anchor="start">Память рабочего стола в простое</text>
+<path d="M220 64V290" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="220" y="312" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">0</text>
+<path d="M392.5 64V290" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="392.5" y="312" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">40</text>
+<path d="M565 64V290" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="565" y="312" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">80</text>
+<path d="M737.5 64V290" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="737.5" y="312" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">120</text>
+<path d="M910 64V290" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="910" y="312" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">160</text>
+<text x="206" y="91" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Hyprland</text>
+<rect x="220" y="74" width="645.24" height="24" rx="4" fill="#8ab4ff" />
+<text x="875.24" y="91" font-size="15" fill="#8ab4ff" font-weight="700" text-anchor="start">150 МБ</text>
+<text x="206" y="127" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Tor</text>
+<rect x="220" y="110" width="222.33" height="24" rx="4" fill="#ff9f43" />
+<text x="452.33" y="127" font-size="15" fill="#ff9f43" font-weight="700" text-anchor="start">52 МБ</text>
+<text x="206" y="163" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Xwayland</text>
+<rect x="220" y="146" width="178.32" height="24" rx="4" fill="#8ab4ff" />
+<text x="408.32" y="163" font-size="15" fill="#8ab4ff" font-weight="700" text-anchor="start">41 МБ</text>
+<text x="206" y="199" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">waybar</text>
+<rect x="220" y="182" width="146.09" height="24" rx="4" fill="#8ab4ff" />
+<text x="376.09" y="199" font-size="15" fill="#8ab4ff" font-weight="700" text-anchor="start">34 МБ</text>
+<text x="206" y="235" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">wayvnc</text>
+<rect x="220" y="218" width="131" height="24" rx="4" fill="#8ab4ff" />
+<text x="361" y="235" font-size="15" fill="#8ab4ff" font-weight="700" text-anchor="start">30 МБ</text>
+<text x="206" y="271" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Службы ParrotDeck</text>
+<rect x="220" y="254" width="89.61" height="24" rx="4" fill="#2dd4bf" />
+<text x="319.61" y="271" font-size="15" fill="#2dd4bf" font-weight="700" text-anchor="start">21 МБ</text>
+<text x="500" y="342" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">Пропорциональная память (PSS), клиент не подключён, та же ВМ. Вся система занимает 685 МБ.</text>
+</svg>

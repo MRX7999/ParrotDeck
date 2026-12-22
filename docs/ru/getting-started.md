@@ -6,12 +6,24 @@
 
 | Что | Требования |
 |---|---|
-| Mac | macOS 14 или новее. Для сборки: Go и Xcode Command Line Tools, полный Xcode не нужен |
+| Mac | Apple Silicon, macOS 14 или новее |
 | iPad | iPadOS 17 или новее и программа для установки IPA, например Sideloadly |
 | Облако | Аккаунт DigitalOcean с подключённой оплатой |
 | Мощность сервера | Не меньше 2 vCPU и 4 ГБ памяти; по умолчанию предлагается 4 vCPU и 8 ГБ |
 
 ## Установка на Mac
+
+1. Скачайте архив для Mac из [последнего выпуска](https://github.com/MRX7999/ParrotDeck/releases/latest) и распакуйте его.
+2. Перенесите **ParrotDeck** в «Программы».
+3. Один раз выполните команду, потому что приложение не заверено Apple:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/ParrotDeck.app
+```
+
+### Своя сборка
+
+Нужны Go и Xcode Command Line Tools, полный Xcode не требуется.
 
 ```bash
 git clone https://github.com/MRX7999/ParrotDeck.git && cd ParrotDeck
@@ -20,7 +32,7 @@ xcode-select --install     # если ещё не установлено
 scripts/build-app.sh --install
 ```
 
-Скрипт собирает приложение и кладёт его в `/Applications`, а если туда нельзя писать, в `~/Applications`. Запущенный ParrotDeck сначала получит просьбу закрыться. Подпись локальная (ad hoc), поэтому на другом Mac приложение лучше собрать там же.
+Скрипт собирает приложение и кладёт его в `/Applications`, а если туда нельзя писать, в `~/Applications`. Запущенный ParrotDeck сначала получит просьбу закрыться. Подпись локальная (ad hoc).
 
 ## Токен DigitalOcean
 
@@ -52,7 +64,7 @@ Passkey привязан к адресу сервера. У пересоздан
 
 ## Подключение iPad
 
-1. Получите `ParrotDeck-iPad.ipa`: запустите `scripts/build-ipad.sh` на Mac с полным Xcode и XcodeGen либо workflow **iPad** на GitHub и скачайте его результат.
+1. Скачайте файл для iPad (`.ipa`) из [последнего выпуска](https://github.com/MRX7999/ParrotDeck/releases/latest).
 2. Откройте файл в Sideloadly, выберите iPad и свой Apple ID, нажмите Start.
 3. На Mac нажмите «Подключить iPad» и наведите камеру iPad на код.
 

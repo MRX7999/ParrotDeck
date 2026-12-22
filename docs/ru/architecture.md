@@ -77,6 +77,7 @@ docs/       документация, русская версия в docs/ru
 | Приложение для Mac | `scripts/build-app.sh [--install]` | Go, Command Line Tools |
 | Приложение для iPad (IPA без подписи) | `scripts/build-ipad.sh` | Полный Xcode, Go, XcodeGen |
 | То же на GitHub | `gh workflow run iPad` | Свободная машина macOS на GitHub |
+| Выпуск | `git tag v1.0.0 && git push origin v1.0.0` | Локально ничего: GitHub соберёт оба приложения и опубликует их с контрольными суммами |
 | Тесты шлюза | `cd gateway && go test ./...` | Go |
 
 ## Сторонние части
@@ -90,5 +91,7 @@ docs/       документация, русская версия в docs/ru
 | [Tor.framework](https://github.com/iCepa/Tor.framework) | Tor в приложении | 409.18.1 |
 | [IPtProxy](https://github.com/tladesignz/IPtProxy) | WebTunnel, obfs4, Snowflake | 5.10.0 |
 | [SwiftNIO SSH](https://github.com/apple/swift-nio-ssh) | SSH в приложении | 0.15.5 |
+
+Тексты лицензий всего, что вшито в приложения, собраны в [THIRD-PARTY-NOTICES.txt](../../THIRD-PARTY-NOTICES.txt), файл обновляет `scripts/notices.sh`. В IPtProxy входит lyrebird, часть его кода под GPL-3.0 или новее, поэтому собранные приложения распространяются под [GPL-3.0](../../licenses/GPL-3.0.txt), а исходный код в этом репозитории — под [лицензией MIT](../../LICENSE).
 
 Parrot OS, Hyprland, wayvnc, Tor и остальные пакеты сервера приходят из репозиториев Parrot под своими лицензиями.

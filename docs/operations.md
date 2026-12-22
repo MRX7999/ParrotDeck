@@ -20,7 +20,7 @@ ParrotDeck makes no backups. Copy important files to your device through a share
 
 | What | How |
 |---|---|
-| Mac app | `git pull && scripts/build-app.sh --install` |
+| Mac and iPad apps | Install the file from the [latest release](https://github.com/MRX7999/ParrotDeck/releases/latest) over the old one. From source: `git pull && scripts/build-app.sh --install` |
 | Gateway and settings on the server | Main window → Server → **Update setup**. Files are kept, the desktop session restarts |
 | Parrot packages | In the Parrot terminal: `sudo parrot-upgrade`. Close important work first; restart the server after a kernel update |
 

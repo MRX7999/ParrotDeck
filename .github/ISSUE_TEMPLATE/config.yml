@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vulnerability
+    url: https://github.com/MRX7999/ParrotDeck/security/advisories/new
+    about: Report it privately

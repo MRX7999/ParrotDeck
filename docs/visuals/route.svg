@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="366" viewBox="0 0 1000 366" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Two ways to the same desktop</title>
+<rect x="0" y="0" width="1000" height="366" rx="18" fill="#0f1014" />
+<text x="28" y="42" font-size="22" fill="#f2f4f8" font-weight="700" text-anchor="start">Two ways to the same desktop</text>
+<rect x="28" y="72" width="180" height="236" rx="12" fill="#17181d" stroke="#8ab4ff" stroke-width="2"/>
+<rect x="44" y="87" width="34" height="4" rx="2" fill="#8ab4ff" />
+<text x="44" y="122" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">ParrotDeck</text>
+<text x="44" y="152" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">Mac or iPad</text>
+<text x="44" y="177" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">picks the route</text>
+<rect x="772" y="72" width="200" height="236" rx="12" fill="#17181d" stroke="#2dd4bf" stroke-width="2"/>
+<rect x="788" y="87" width="34" height="4" rx="2" fill="#2dd4bf" />
+<text x="788" y="122" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">Your server</text>
+<text x="788" y="152" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">gateway and SSH</text>
+<text x="788" y="177" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start"></text>
+<text x="788" y="228" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">onion service</text>
+<text x="788" y="253" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">with client key</text>
+<path d="M212 124L761 124" stroke="#2dd4bf" stroke-width="2" fill="none" /><path d="M759 119L768 124L759 129Z" fill="#2dd4bf"/>
+<text x="490" y="111" font-size="16" fill="#2dd4bf" font-weight="600" text-anchor="middle">Direct: HTTPS 443 and SSH 22</text>
+<text x="490" y="148" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">does not answer, stalls or keeps dropping</text>
+<rect x="280" y="170" width="170" height="138" rx="12" fill="#17181d" stroke="#ff9f43" stroke-width="2"/>
+<text x="296" y="200" font-size="18" fill="#f2f4f8" font-weight="700" text-anchor="start">Bridge</text>
+<text x="296" y="226" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">WebTunnel</text>
+<text x="296" y="249" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">obfs4</text>
+<text x="296" y="272" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">Snowflake</text>
+<rect x="526" y="170" width="170" height="138" rx="12" fill="#17181d" stroke="#f472b6" stroke-width="2"/>
+<text x="542" y="200" font-size="18" fill="#f2f4f8" font-weight="700" text-anchor="start">Tor</text>
+<text x="542" y="226" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">full circuit from</text>
+<text x="542" y="249" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">the device</text>
+<path d="M212 239L269 239" stroke="#ff9f43" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M267 234L276 239L267 244Z" fill="#ff9f43"/>
+<path d="M454 239L515 239" stroke="#ff9f43" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M513 234L522 239L513 244Z" fill="#ff9f43"/>
+<path d="M700 239L761 239" stroke="#ff9f43" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M759 234L768 239L759 244Z" fill="#ff9f43"/>
+<text x="500" y="344" font-size="15" fill="#8a91a1" font-weight="400" text-anchor="middle">In Automatic mode the app changes to the lower route by itself</text>
+</svg>

@@ -1,0 +1,31 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  gateway:
+    name: Gateway, scripts, pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: gateway/go.mod, cache-dependency-path: gateway/go.sum }
+      - run: go vet ./... && go test ./...
+        working-directory: gateway
+      - run: shellcheck -S error server/provision.sh scripts/*.sh
+      - run: node docs/visuals/generate.mjs --check
+  mac:
+    name: Mac app
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: gateway/go.mod, cache-dependency-path: gateway/go.sum }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/parrotdeck-deps, key: "deps-${{ hashFiles('scripts/deps.sh') }}" }
+      - run: scripts/build-app.sh

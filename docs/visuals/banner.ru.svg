@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>ParrotDeck. Своя Parrot OS. Любой экран.</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1018"/><stop offset="1" stop-color="#08312f"/></linearGradient><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d5f5a"/><stop offset="1" stop-color="#0b1a24"/></linearGradient></defs>
+<rect x="0" y="0" width="1200" height="380" rx="18" fill="url(#bg)" />
+<path d="M40 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M80 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M120 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M160 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M200 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M240 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M280 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M320 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M360 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M400 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M440 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M480 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M520 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M560 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M600 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M640 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M680 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M720 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M760 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M800 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M840 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M880 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M920 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M960 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M1000 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M1040 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M1080 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M1120 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M1160 0V380" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 40H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 80H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 120H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 160H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 200H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 240H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 280H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 320H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<path d="M0 360H1200" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.025"/>
+<rect x="56" y="58" width="38" height="4" rx="2" fill="#2dd4bf" />
+<text x="56" y="96" font-size="19" fill="#a9afbd" font-weight="600" text-anchor="start">PARROTDECK</text>
+<text x="54" y="168" font-size="56" fill="#f2f4f8" font-weight="800" text-anchor="start">Своя Parrot OS.</text>
+<text x="54" y="234" font-size="56" fill="#2dd4bf" font-weight="800" text-anchor="start">Любой экран.</text>
+<text x="56" y="284" font-size="20" fill="#a9afbd" font-weight="400" text-anchor="start">Сервер создаётся одной формой, стол открывается по passkey.</text>
+<text x="56" y="322" font-size="17" fill="#8a91a1" font-weight="400" text-anchor="start">Mac · iPad · RDP · Tor, если прямой путь закрыт</text>
+<rect x="700" y="92" width="178" height="116" rx="10" fill="url(#scr)" stroke="#8ab4ff" stroke-width="2"/>
+<rect x="680" y="208" width="218" height="9" rx="4" fill="#8ab4ff" />
+<rect x="714" y="108" width="70" height="42" rx="4" fill="#0b1018" opacity="0.75"/>
+<rect x="794" y="108" width="70" height="84" rx="4" fill="#0b1018" opacity="0.55"/>
+<text x="722" y="134" font-size="16" fill="#2dd4bf" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&gt;_</text>
+<rect x="846" y="162" width="62" height="84" rx="8" fill="url(#scr)" stroke="#f472b6" stroke-width="2"/>
+<text x="794" y="280" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="middle">Mac и iPad</text>
+<rect x="1036" y="104" width="116" height="38" rx="8" fill="#17181d" stroke="#2dd4bf" stroke-width="2"/>
+<circle cx="1056" cy="123" r="4.5" fill="#4ade80"/>
+<rect x="1072" y="120" width="62" height="6" rx="3" fill="#3a3d49" />
+<rect x="1036" y="150" width="116" height="38" rx="8" fill="#17181d" stroke="#2dd4bf" stroke-width="2"/>
+<circle cx="1056" cy="169" r="4.5" fill="#4ade80"/>
+<rect x="1072" y="166" width="62" height="6" rx="3" fill="#3a3d49" />
+<rect x="1036" y="196" width="116" height="38" rx="8" fill="#17181d" stroke="#2dd4bf" stroke-width="2"/>
+<circle cx="1056" cy="215" r="4.5" fill="#4ade80"/>
+<rect x="1072" y="212" width="62" height="6" rx="3" fill="#3a3d49" />
+<text x="1094" y="280" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="middle">ваш сервер</text>
+<path d="M912 132L1023 132" stroke="#2dd4bf" stroke-width="2" fill="none" /><path d="M1021 127L1030 132L1021 137Z" fill="#2dd4bf"/>
+<text x="970" y="121" font-size="14" fill="#2dd4bf" font-weight="400" text-anchor="middle">HTTPS</text>
+<path d="M918 204C950 238 990 238 1023 212" stroke="#ff9f43" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+<path d="M1031 204L1025 215L1018 207Z" fill="#ff9f43"/>
+<text x="970" y="254" font-size="14" fill="#ff9f43" font-weight="400" text-anchor="middle">мост и Tor</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-22",
+  "host": "Apple Silicon Mac, QEMU 4 vCPU / 6 GB with hardware virtualization, home connection",
+  "guest": "Debian 13 arm64 cloud image converted to Parrot OS 7.5, Hyprland edition, installer of 22 December 2026",
+  "setup_steps": {
+    "source": "timestamps of /var/log/parrotdeck-install.log, one run on an empty image",
+    "seconds": { "base": 7, "repo": 22, "core": 141, "kernel": 20, "desktop": 447, "rdp": 0, "tor": 6, "guest": 4, "user": 0, "services": 1, "reboot": 17, "verify": 5 }
+  },
+  "idle_memory": {
+    "source": "Pss from /proc/*/smaps_rollup after boot, no client connected; system value from free -m",
+    "system_used_mib": 685,
+    "pss_kib": { "Hyprland": 153212, "tor": 52792, "Xwayland": 42343, "waybar": 34690, "wayvnc": 31107, "parrotdeck-gateway": 7085, "parrotdeck-helper": 7225, "deck-guest": 6969 }
+  }
+}

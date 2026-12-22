@@ -16,6 +16,10 @@ targets:
         buildPhase: resources
       - path: ../build/server.tgz
         buildPhase: resources
+      - path: ../THIRD-PARTY-NOTICES.txt
+        buildPhase: resources
+      - path: ../licenses/GPL-3.0.txt
+        buildPhase: resources
     dependencies:
       - package: Deck
         product: DeckCore

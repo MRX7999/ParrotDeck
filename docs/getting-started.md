@@ -6,12 +6,24 @@
 
 | Item | Requirement |
 |---|---|
-| Mac | macOS 14 or later. To build: Go and the Xcode Command Line Tools; the full Xcode is not needed |
+| Mac | Apple Silicon, macOS 14 or later |
 | iPad | iPadOS 17 or later, and a sideloading tool such as Sideloadly |
 | Cloud | A DigitalOcean account with billing enabled |
 | Server size | At least 2 vCPU and 4 GB of memory; 4 vCPU and 8 GB is the default choice |
 
 ## Install on a Mac
+
+1. Download the Mac archive from the [latest release](https://github.com/MRX7999/ParrotDeck/releases/latest) and unzip it.
+2. Move **ParrotDeck** to Applications.
+3. Run once, because the app is not notarized by Apple:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/ParrotDeck.app
+```
+
+### Build it yourself
+
+You need Go and the Xcode Command Line Tools; the full Xcode is not required.
 
 ```bash
 git clone https://github.com/MRX7999/ParrotDeck.git && cd ParrotDeck
@@ -20,7 +32,7 @@ xcode-select --install     # skip if already installed
 scripts/build-app.sh --install
 ```
 
-The script builds the app and places it in `/Applications`, or in `~/Applications` if the former is not writable. A running ParrotDeck is asked to quit first. The signature is local (ad hoc), so build on each Mac rather than copying the app.
+The script builds the app and places it in `/Applications`, or in `~/Applications` if the former is not writable. A running ParrotDeck is asked to quit first. The signature is local (ad hoc).
 
 ## Create a DigitalOcean token
 
@@ -52,7 +64,7 @@ A passkey belongs to the server's address. A recreated server without your own d
 
 ## Connect an iPad
 
-1. Get `ParrotDeck-iPad.ipa`: run `scripts/build-ipad.sh` on a Mac with the full Xcode and XcodeGen, or start the **iPad** workflow on GitHub and download its artifact.
+1. Download the iPad file (`.ipa`) from the [latest release](https://github.com/MRX7999/ParrotDeck/releases/latest).
 2. Open the file in Sideloadly, choose the iPad and your Apple ID, press Start.
 3. On the Mac press **Connect iPad** and point the iPad camera at the code.
 

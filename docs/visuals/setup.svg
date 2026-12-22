@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="384" viewBox="0 0 1000 384" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Where setup time goes</title>
+<rect x="0" y="0" width="1000" height="384" rx="18" fill="#0f1014" />
+<text x="28" y="42" font-size="22" fill="#f2f4f8" font-weight="700" text-anchor="start">Where setup time goes</text>
+<text x="972" y="42" font-size="18" fill="#2dd4bf" font-weight="700" text-anchor="end">11 min 10 s in total</text>
+<path d="M270 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="270" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">0 s</text>
+<path d="M385 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="385" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">2 min</text>
+<path d="M500 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="500" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">4 min</text>
+<path d="M615 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="615" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">6 min</text>
+<path d="M730 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="730" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">8 min</text>
+<path d="M845 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="845" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">10 min</text>
+<path d="M960 66V312" stroke="#2b2d36" stroke-width="1" fill="none" />
+<text x="960" y="334" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">12 min</text>
+<text x="256" y="96" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Prepare Debian, repositories</text>
+<rect x="270" y="78" width="27.79" height="26" rx="4" fill="#8ab4ff" />
+<text x="307.79" y="96" font-size="15" fill="#8ab4ff" font-weight="700" text-anchor="start">29 s</text>
+<text x="256" y="135" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Convert to Parrot OS</text>
+<rect x="297.79" y="117" width="135.12" height="26" rx="4" fill="#ff9f43" />
+<text x="442.92" y="135" font-size="15" fill="#ff9f43" font-weight="700" text-anchor="start">2 min 21 s</text>
+<text x="256" y="174" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Full Parrot kernel</text>
+<rect x="432.92" y="156" width="19.17" height="26" rx="4" fill="#facc15" />
+<text x="462.08" y="174" font-size="15" fill="#facc15" font-weight="700" text-anchor="start">20 s</text>
+<text x="256" y="213" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Hyprland desktop</text>
+<rect x="452.08" y="195" width="428.37" height="26" rx="4" fill="#2dd4bf" />
+<text x="442.08" y="213" font-size="15" fill="#2dd4bf" font-weight="700" text-anchor="end">7 min 27 s</text>
+<text x="256" y="252" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">RDP, Tor, guest, services</text>
+<rect x="880.46" y="234" width="10.54" height="26" rx="4" fill="#f472b6" />
+<text x="870.46" y="252" font-size="15" fill="#f472b6" font-weight="700" text-anchor="end">11 s</text>
+<text x="256" y="291" font-size="16" fill="#f2f4f8" font-weight="400" text-anchor="end">Reboot and final check</text>
+<rect x="891" y="273" width="21.08" height="26" rx="4" fill="#4ade80" />
+<text x="881" y="291" font-size="15" fill="#4ade80" font-weight="700" text-anchor="end">22 s</text>
+<text x="500" y="364" font-size="14" fill="#8a91a1" font-weight="400" text-anchor="middle">One run in a local arm64 VM, 4 vCPU, 22 December 2026. A droplet and its network give other times.</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>From an empty account to a Parrot OS desktop</title>
+<rect x="0" y="0" width="1200" height="230" rx="18" fill="#0f1014" />
+<rect x="20" y="20" width="208" height="148" rx="12" fill="#17181d" stroke="#ff9f43" stroke-width="2"/>
+<rect x="36" y="35" width="34" height="4" rx="2" fill="#ff9f43" />
+<text x="36" y="67" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">1  Create</text>
+<text x="36" y="97" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">size, region, edition</text>
+<text x="36" y="122" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">Debian 13 droplet</text>
+<text x="36" y="147" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">SSH host key pinned</text>
+<rect x="256" y="20" width="208" height="148" rx="12" fill="#17181d" stroke="#f472b6" stroke-width="2"/>
+<rect x="272" y="35" width="34" height="4" rx="2" fill="#f472b6" />
+<text x="272" y="67" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">2  Convert</text>
+<text x="272" y="97" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">Parrot OS and kernel</text>
+<text x="272" y="122" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">Hyprland desktop</text>
+<text x="272" y="147" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">runs on the server</text>
+<rect x="492" y="20" width="208" height="148" rx="12" fill="#17181d" stroke="#facc15" stroke-width="2"/>
+<rect x="508" y="35" width="34" height="4" rx="2" fill="#facc15" />
+<text x="508" y="67" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">3  Sign in</text>
+<text x="508" y="97" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">one-time link</text>
+<text x="508" y="122" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">passkey on the device</text>
+<text x="508" y="147" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">no passwords</text>
+<rect x="728" y="20" width="208" height="148" rx="12" fill="#17181d" stroke="#2dd4bf" stroke-width="2"/>
+<rect x="744" y="35" width="34" height="4" rx="2" fill="#2dd4bf" />
+<text x="744" y="67" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">4  Work</text>
+<text x="744" y="97" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">desktop and sound</text>
+<text x="744" y="122" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">clipboard and files</text>
+<text x="744" y="147" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">shared folders</text>
+<rect x="964" y="20" width="208" height="148" rx="12" fill="#17181d" stroke="#4ade80" stroke-width="2"/>
+<rect x="980" y="35" width="34" height="4" rx="2" fill="#4ade80" />
+<text x="980" y="67" font-size="19" fill="#f2f4f8" font-weight="700" text-anchor="start">5  Add devices</text>
+<text x="980" y="97" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">iPad by QR code</text>
+<text x="980" y="122" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">RDP for 10 minutes</text>
+<text x="980" y="147" font-size="15" fill="#a9afbd" font-weight="400" text-anchor="start">revoke at any time</text>
+<path d="M231 94L246 94" stroke="#8a91a1" stroke-width="2" fill="none" /><path d="M244 89L253 94L244 99Z" fill="#8a91a1"/>
+<path d="M467 94L482 94" stroke="#8a91a1" stroke-width="2" fill="none" /><path d="M480 89L489 94L480 99Z" fill="#8a91a1"/>
+<path d="M703 94L718 94" stroke="#8a91a1" stroke-width="2" fill="none" /><path d="M716 89L725 94L716 99Z" fill="#8a91a1"/>
+<path d="M939 94L954 94" stroke="#8a91a1" stroke-width="2" fill="none" /><path d="M952 89L961 94L952 99Z" fill="#8a91a1"/>
+<path d="M360 172V196" stroke="#f472b6" stroke-width="2" fill="none" stroke-dasharray="5 5"/>
+<text x="376" y="206" font-size="16" fill="#f472b6" font-weight="400" text-anchor="start">Close the app during step 2: the installer continues without it</text>
+</svg>
