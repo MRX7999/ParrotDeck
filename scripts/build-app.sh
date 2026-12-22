@@ -20,7 +20,7 @@ APP=dist/ParrotDeck.app
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 install -m755 "$BIN" "$APP/Contents/MacOS/ParrotDeck"
 strip -x "$APP/Contents/MacOS/ParrotDeck"
-tar --no-mac-metadata --no-xattrs -czf "$APP/Contents/Resources/server.tgz" -C build/server .
+install -m644 build/server.tgz "$APP/Contents/Resources/server.tgz"
 # SwiftPM stamps the binary with the minimum system as its SDK, and macOS then draws the old window style.
 SDK=$(xcrun --show-sdk-version)
 vtool -set-build-version macos 14.0 "$SDK" -replace -output "$BIN.stamped" "$APP/Contents/MacOS/ParrotDeck"

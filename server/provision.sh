@@ -28,7 +28,8 @@ status() { # state step message
   echo "=== [$(date +%T)] $1/$2: $3"
 }
 CURRENT=start
-trap 'status failed "$CURRENT" "line $LINENO: exit code $?"' ERR
+# Only the main shell reports: a failure inside $(...) reaches it anyway if it matters, and must not print into the captured text.
+trap 'c=$?; [ "$BASH_SUBSHELL" != 0 ] || status failed "$CURRENT" "line $LINENO: exit code $c"' ERR
 
 step() { # name title function
   CURRENT=$1
@@ -106,8 +107,9 @@ do_kernel() {
   # Debian's cloud kernel ships without DRM, so Hyprland has no display device on it.
   apt_ install "linux-image-$(dpkg --print-architecture)"
   # Drop the new cloud build so GRUB boots the full kernel; the running one stays as a spare until then.
+  # DigitalOcean's own image has no cloud kernel at all, and dpkg-query calls an empty list an error.
   local p
-  for p in $(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'linux-image-*cloud*' | awk '/^ii/{print $2}'); do
+  for p in $(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'linux-image-*cloud*' 2>/dev/null | awk '/^ii/{print $2}' || true); do
     [ "$p" = "linux-image-$(uname -r)" ] || apt_ purge "$p"
   done
   update-grub

@@ -5,7 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/deps.sh
 scripts/payload.sh
-tar --no-mac-metadata --no-xattrs -czf build/server.tgz -C build/server .
 ( cd app && xcodegen generate --quiet )
 build() { xcodebuild -project app/ParrotDeck.xcodeproj -scheme ParrotDeckPad -derivedDataPath build/ipad -skipPackagePluginValidation "$@" build; }
 if [ "${1:-}" = --simulator ]; then
