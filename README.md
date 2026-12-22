@@ -1,99 +1,93 @@
-# ParrotDeck
+<p align="center"><img src="app/AppIcon.png" width="112" alt="ParrotDeck icon"></p>
+<h1 align="center">ParrotDeck</h1>
+<p align="center">Your own Parrot OS desktop in the cloud, opened from a Mac or an iPad with a passkey.</p>
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-0A857D">
+  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-1f2937">
+  <img alt="iPadOS 17 or later" src="https://img.shields.io/badge/iPadOS-17%2B-1f2937">
+  <img alt="Parrot OS 7.5" src="https://img.shields.io/badge/Parrot%20OS-7.5-0A857D">
+</p>
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-Приложение для macOS и iPad: создаёт сервер в вашем аккаунте DigitalOcean, ставит на него Parrot OS с рабочим столом Hyprland и открывает этот стол на Mac и iPad. Вход по passkey, RDP включается по кнопке, а если прямое подключение заблокировано, всё идёт через Tor с мостами.
+![Parrot OS desktop in the ParrotDeck window](docs/images/desktop.png)
 
-## Установка на Mac
+ParrotDeck creates a server in your DigitalOcean account, turns it into Parrot OS with the Hyprland desktop, and opens that desktop in a native window. There is no ParrotDeck cloud in between: the app talks to DigitalOcean and to your server only. If the direct path is blocked, the same connection goes through Tor.
+
+## What it does
+
+| Area | Details |
+|---|---|
+| Deployment | One form: size, region, edition, optional domain. Setup runs on the server, so the app can be closed meanwhile |
+| Sign-in | Passkey with mandatory user verification. SSH accepts keys only |
+| Built-in client | Desktop, sound, clipboard and files over one HTTPS connection |
+| RDP | Opened on demand for 10 minutes, for one address, with a one-time password |
+| Integration | Shared clipboard for text, images and files, folders from the Mac or iPad inside Parrot, Parrot files in Finder |
+| Blocked networks | Automatic switch to a private onion service through WebTunnel, obfs4 or Snowflake bridges |
+| Languages | English by default, Russian in Settings → Desktop |
+
+## Screens
+
+| Main window | New server |
+|---|---|
+| ![Main window](docs/images/main.png) | ![New server form](docs/images/new-server.png) |
+| **Setup progress** | **RDP on demand** |
+| ![Setup progress](docs/images/progress.png) | ![RDP dialog](docs/images/rdp.png) |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph devices[Your devices]
+    M[ParrotDeck<br>Mac / iPad]
+    R[RDP client]
+  end
+  DO[DigitalOcean API]
+  subgraph server[Your droplet: Parrot OS]
+    G[Gateway<br>HTTPS + passkey]
+    H[Hyprland session]
+    A[Guest agent<br>clipboard, files, sound]
+    P[RDP server]
+    O[Onion service]
+  end
+  M -- create, power, delete --> DO
+  M -- "HTTPS 443" --> G
+  M -- "SSH 22" --> A
+  M -. "bridge + Tor" .-> O
+  O --> G
+  R -- "3389, 10 minutes" --> P
+  G --> H
+  G --> A
+  P --> H
+```
+
+## Quick start
 
 ```bash
-brew install go            # нужен только для сборки
-xcode-select --install     # если ещё нет Command Line Tools
+git clone https://github.com/MRX7999/ParrotDeck.git && cd ParrotDeck
+brew install go                       # build dependency
+xcode-select --install                # skip if already installed
 scripts/build-app.sh --install
 ```
 
-Полный Xcode не нужен. Подпись локальная (ad hoc), поэтому на другом Mac приложение лучше собрать там же.
+1. Create a [DigitalOcean token](https://cloud.digitalocean.com/account/api/tokens/new) and paste it into the app.
+2. Press **+**, choose a size and a region, press **Create**. Billing starts right away.
+3. When setup finishes (usually 15–30 minutes), press **Open** and create a passkey.
 
-## Установка на iPad
+Connect the iPad and check the Tor route while the direct path still works. [Getting started](docs/getting-started.md) covers both.
 
-Нужна iPadOS 17 или новее. Файл `ParrotDeck-iPad.ipa` не подписан: откройте его в Sideloadly, выберите iPad и свой Apple ID, нажмите Start. Затем на Mac: «Подключить iPad» → наведите камеру iPad на код.
+## Documentation
 
-Собрать IPA: `scripts/build-ipad.sh` на Mac с полным Xcode и XcodeGen или запуск workflow «iPad» на GitHub.
-
-Без приложения: в том же окне выберите «Просто Safari», это прямой вход через браузер, без Tor.
-
-## Первый запуск
-
-1. [Создайте токен DigitalOcean](https://cloud.digitalocean.com/account/api/tokens/new) с полным доступом или с правами `droplet`, `ssh_key`, `regions`, `sizes`, `actions`, `domain`. Вставьте его в приложение: он хранится в связке ключей и на сервер не передаётся.
-2. «+» → регион и мощность. Цена видна до создания, списания начинаются сразу.
-3. Когда сервер готов: «Открыть» → система предложит создать passkey.
-
-## Если прямое подключение заблокировано
-
-Режимы в настройках: «Сам выберет», «Только прямой», «Всегда Tor». В автоматическом приложение само переходит на Tor, когда сервер не отвечает напрямую.
-
-- На сервере работает onion-сервис с авторизацией клиентов: без ключа из приложения его адрес не открывается.
-- Приложение перебирает мосты и запоминает тот, что сработал. Свои мосты можно вписать в настройках.
-- Через Tor вход идёт по Face ID или Touch ID ключом этого устройства: passkey на этом пути не используется.
-- При режиме «белых списков» у оператора мосты Tor тоже не помогут.
-- Создать новый сервер можно, только если доступен API DigitalOcean. Поэтому первый вход и подключение iPad сделайте заранее.
-
-## Общие папки и буфер
-
-| Что | Как |
+| Guide | For |
 |---|---|
-| Текст и картинки | Копируйте на одной стороне, вставляйте на другой |
-| Файлы и папки в Parrot | Скопируйте в Finder и вставьте в файловом менеджере Parrot либо перетащите в окно |
-| Файлы из Parrot | Скопируйте в файловом менеджере Parrot, вставьте в Finder |
-| Папка с этого устройства | «Общие папки» → «+». В Parrot она лежит в `~/Shared` |
-| Файлы Parrot на Mac | «Подключить диск», папка `~/ParrotDeck/<сервер>` |
+| [Getting started](docs/getting-started.md) | Installing on a Mac and an iPad, the token, the first server |
+| [User guide](docs/user-guide.md) | Desktop, shortcuts, clipboard, folders, RDP, sound |
+| [Network and Tor](docs/network.md) | Routes, bridges, what happens under blocking |
+| [Security](docs/security.md) | Trust boundaries, keys, ports, known limits, revoking access |
+| [Operations](docs/operations.md) | Updates, logs, recovery, costs, troubleshooting |
+| [Architecture](docs/architecture.md) | Components, setup steps, source layout, builds, third-party software |
 
-Сервер находится в облаке, поэтому это не драйвер гипервизора, а служба внутри Parrot и FUSE; всё идёт по тому же защищённому каналу. На Mac файлы до 20 МБ отправляются сами, до 500 МБ по кнопке. На iPad автоматическая отправка буфера выключена. Общие папки и RDP через Tor на iPad работают, пока ParrotDeck на экране. Микрофон не передаётся.
+## Status
 
-## RDP
+Version 1.0.0. What has been checked, and what has not, is listed in [Operations → Verification status](docs/operations.md#verification-status). The Mac app is signed locally and not notarized; the iPad build is unsigned and meant for sideloading.
 
-На панели рабочего стола нажмите RDP → «Открыть RDP». Порт 3389 откроется на 10 минут и только для вашего текущего IP, с одноразовым паролем. Начатый сеанс не прерывается. Размер стола подгоняется под экран устройства, с которого нажата кнопка.
-
-Клиент для Mac и iPad: Windows App. Во встроенном клиенте звук включается кнопкой «Звук».
-
-Через Tor приложение открывает RDP на адресе `127.0.0.1` этого устройства. Без Tor RDP открывайте с того же устройства и из той же сети, где будете подключаться: доступ выдаётся адресу, с которого нажата кнопка.
-
-## Клавиши
-
-| Действие | Сочетание |
-|---|---|
-| Меню программ | Command+D |
-| Терминал | Command+T |
-| Файлы | Command+E |
-| Закрыть окно | Command+Q |
-| Во весь экран (Mac) | Control+Command+F |
-
-Command работает как Super. Отключается кнопкой ⌘ в заголовке окна.
-
-## Как устроен доступ
-
-- Снаружи открыты 22 (только ключи), 80 и 443. 3389 закрыт, пока вы не вошли и не нажали кнопку.
-- HTTPS-сертификат выпускает Let's Encrypt на адрес `<ip>.sslip.io` или на ваш домен. Если зона домена в DigitalOcean, A-запись создаётся сама.
-- Passkey привязан к адресу. У пересозданного сервера без своего домена адрес новый, и ключ понадобится создать заново.
-- Ключ SSH-сервера создаётся на Mac и сверяется с первого подключения.
-- Потеряли passkey: «Добавить в браузере» выдаст новую одноразовую ссылку через SSH.
-
-## Расходы
-
-Выключенный сервер DigitalOcean тоже оплачивается. Списания прекращает только «Удалить сервер».
-
-## Если что-то не так
-
-- Установка остановилась: прочитайте журнал в окне и нажмите «Повторить», готовые шаги не повторяются.
-- Журнал на сервере: `/var/log/parrotdeck-install.log`.
-- Рабочий стол завис: «Доступ» на панели → «Перезапустить сеанс».
-- Настройки Hyprland: `~/.config/hypr/local.lua`, обновление приложения их не трогает.
-
-## Состав
-
-```
-app/        приложение для Mac и iPad (SwiftUI), ядро DeckCore, Tor и DeckLab для проверки в консоли
-gateway/    шлюз на Go: passkey, HTTPS, веб-клиент, буфер и папки, включение RDP
-server/     установщик Debian 13 → Parrot OS, службы systemd, firewall, onion-сервис
-scripts/    сборка
-```
-
-Сторонние части: [noVNC](https://github.com/novnc/noVNC) (MPL 2.0), [hypr-rdp](https://github.com/MuNeNiCK/hypr-rdp) (загружается на сервер при установке, версия и SHA-256 закреплены), [go-webauthn](https://github.com/go-webauthn/webauthn), [Tor.framework](https://github.com/iCepa/Tor.framework), [IPtProxy](https://github.com/tladesignz/IPtProxy), [SwiftNIO SSH](https://github.com/apple/swift-nio-ssh).
+ParrotDeck is an independent project, not affiliated with Parrot Security, DigitalOcean, the Tor Project or Apple. The repository has no licence file yet, so no rights to reuse the code are granted. Third-party components keep [their own licences](docs/architecture.md#third-party-software).

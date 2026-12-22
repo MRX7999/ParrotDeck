@@ -228,7 +228,8 @@ public struct MachineAdmin: Sendable {
     }
 
     public func revoke(_ invite: String) async throws {
-        _ = try await ssh.check("sed -i '/ parrotdeck-\(invite)$/d' /root/.ssh/authorized_keys; /opt/parrotdeck/bin/deck-onion remove deck-\(invite)")
+        // Updating the setup copies root's keys to the desktop user, so the key is removed in both places.
+        _ = try await ssh.check("for f in /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; do [ ! -f $f ] || sed -i '/ parrotdeck-\(invite)$/d' $f || exit 1; done; /opt/parrotdeck/bin/deck-onion remove deck-\(invite)")
     }
 
     public func password() async throws -> String { try await ssh.check("cat /var/lib/parrotdeck/user-password") }

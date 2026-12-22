@@ -284,6 +284,7 @@ final class AppModel: ObservableObject {
         let plans = [plan("a", 2, 4, 80, 24), plan("b", 4, 8, 160, 48), plan("c", 8, 16, 320, 96)].joined(separator: ",")
         sizes = (try? JSONDecoder().decode([Size].self, from: Data("[\(plans)]".utf8))) ?? []
         regions = (try? JSONDecoder().decode([Region].self, from: Data(#"[{"slug":"fra1","name":"Frankfurt 1","available":true}]"#.utf8))) ?? []
+        if let f = ProcessInfo.processInfo.environment["PARROTDECK_DEMO_PREVIEW"], let d = FileManager.default.contents(atPath: f) { Preview.save(d, a.id) }
         logs[b.id] = "Setting up hyprland (0.55.0) ...\nSetting up waybar ...\n"
     }
     #endif

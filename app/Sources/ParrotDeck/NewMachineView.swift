@@ -60,7 +60,7 @@ struct NewMachineView: View {
                             }
                         }
                     }
-                    group(L("Name and address", "Имя и адрес"), L("Without a domain the address is on sslip.io. A passkey belongs to its address: after recreating the server you add it again, with your own domain it stays.", "Без домена адрес будет на sslip.io. Passkey привязан к адресу: при пересоздании сервера ключ придётся добавить заново, со своим доменом он сохранится.")) {
+                    group(L("Name and address", "Имя и адрес"), L("Without a domain the address is on sslip.io. A passkey belongs to its address: after recreating the server you add it again, even with your own domain.", "Без домена адрес будет на sslip.io. Passkey привязан к адресу: при пересоздании сервера ключ придётся добавить заново, даже со своим доменом.")) {
                         field(L("Name", "Имя"), $name)
                         if !nameOK { Text(L("Lowercase Latin letters, digits and hyphens; the name must be unique", "Латинские строчные буквы, цифры и дефис; имя не должно повторяться")).font(.caption).foregroundStyle(.red) }
                         field(L("Your own domain, optional: parrot.example.com", "Свой домен, необязательно: parrot.example.com"), $domain)

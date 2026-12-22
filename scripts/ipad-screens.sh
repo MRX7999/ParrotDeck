@@ -7,6 +7,7 @@ mkdir -p screens
 ID=$(xcrun simctl list devices available | grep -E 'iPad Pro 11' | tail -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null
 xcrun simctl install "$ID" build/ipad/Build/Products/Debug-iphonesimulator/ParrotDeck.app
+export SIMCTL_CHILD_PARROTDECK_DEMO_PREVIEW="$PWD/scripts/demo-desktop.jpg" # the simulator can read files of the Mac
 snap() { # name demo show look
   xcrun simctl ui "$ID" appearance "$4"
   xcrun simctl terminate "$ID" local.parrotdeck.ipad 2>/dev/null || true
