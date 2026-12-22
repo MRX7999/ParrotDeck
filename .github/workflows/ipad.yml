@@ -13,9 +13,11 @@ jobs:
         with: { path: ~/.cache/parrotdeck-deps, key: "deps-${{ hashFiles('scripts/deps.sh') }}" }
       - run: brew install xcodegen
       - name: IPA
-        run: set -o pipefail; xcodebuild -version; scripts/build-ipad.sh 2>&1 | tee ipa.log | grep -E 'error:|warning: .*ParrotDeck|BUILD|built' || { tail -60 ipa.log; exit 1; }
+        run: |
+          set -o pipefail; xcodebuild -version; scripts/build-ipad.sh 2>&1 | tee ipa.log | grep -E 'error:|warning: .*ParrotDeck|BUILD|built' || { tail -60 ipa.log; exit 1; }
       - name: Screens in the simulator
-        run: scripts/ipad-screens.sh 2>&1 | tee sim.log | grep -E 'error:|BUILD|built|screen' || { tail -60 sim.log; exit 1; }
+        run: |
+          scripts/ipad-screens.sh 2>&1 | tee sim.log | grep -E 'error:|BUILD|built|screen' || { tail -60 sim.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ipad, path: "dist/*.ipa\nscreens/\n*.log", retention-days: 14 }
